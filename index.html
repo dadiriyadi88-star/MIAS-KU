@@ -496,7 +496,7 @@
                 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                     <p class="text-[11px] font-semibold text-slate-500 uppercase">Pemasukan Bulan Ini</p>
                     <h4 class="text-base font-bold text-emerald-700 mt-1" id="ak-bulan-masuk">Rp 0</h4>
-                    <p class="text-[10px] text-slate-400">BKM (Bendahara) + BKT (Taktis)</p>
+                    <p class="text-[10px] text-slate-400">Total Masuk (BKM-OPB) + (BKM-OPT)</p>
                 </div>
                 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                     <p class="text-[11px] font-semibold text-slate-500 uppercase">Pengeluaran Bulan Ini</p>
@@ -523,6 +523,29 @@
                     <div class="mt-2 pt-1 border-t border-slate-200">
                         <h3 class="text-sm font-bold uppercase text-emerald-900">Laporan Rekap Arus Kas Bulanan (MTD & YTD) - <span id="ak-jenjang">PUTRA</span></h3>
                         <p class="text-[11px] text-slate-500">Periode: <b id="lbl-arus-kas-bulan-tahun" class="text-slate-800">Agustus 2026</b> | TA 2026/2027</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <p class="text-[10px] font-bold text-slate-500 uppercase">Sisa Saldo Bulan Lalu / Sebelumnya</p>
+                        <p class="text-sm font-extrabold text-slate-800 mt-1 font-mono" id="ak-ringkas-sisa-saldo">Rp 0</p>
+                        <p class="text-[10px] text-slate-500 mt-0.5" id="ak-ringkas-sisa-saldo-ket">Saldo bawaan + input sisa saldo</p>
+                    </div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+                        <p class="text-[10px] font-bold text-emerald-800 uppercase">Pemasukan dari Yayasan</p>
+                        <p class="text-sm font-extrabold text-emerald-700 mt-1 font-mono" id="ak-ringkas-yayasan">Rp 0</p>
+                        <p class="text-[10px] text-emerald-600 mt-0.5">Dana masuk yayasan bulan ini</p>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded-xl border border-blue-200">
+                        <p class="text-[10px] font-bold text-blue-800 uppercase">Pemasukan Lainnya</p>
+                        <p class="text-sm font-extrabold text-blue-700 mt-1 font-mono" id="ak-ringkas-lainnya">Rp 0</p>
+                        <p class="text-[10px] text-blue-600 mt-0.5">SPP, Dropping, Donasi & Lainnya</p>
+                    </div>
+                    <div class="bg-emerald-900 text-white p-3 rounded-xl border border-emerald-700">
+                        <p class="text-[10px] font-bold text-amber-300 uppercase">Total Dana Masuk Bulan Berjalan</p>
+                        <p class="text-sm font-extrabold text-white mt-1 font-mono" id="ak-ringkas-total-masuk">Rp 0</p>
+                        <p class="text-[10px] text-emerald-200 mt-0.5" id="ak-ringkas-total-tersedia">Total Dana Tersedia: Rp 0</p>
                     </div>
                 </div>
 
@@ -1611,8 +1634,8 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Transaksi</label>
                     <select id="form-tipe" onchange="onTipeChange(true)" class="w-full border rounded-lg p-2 text-xs bg-slate-50 font-medium">
-                        <option value="BKM">1. Pemasukan Kas Operasional Bendahara (BKM)</option>
-                        <option value="BKT">2. Pemasukan Kas Dana Taktis Kepsek (BKT)</option>
+                        <option value="BKM">1. Pemasukan Kas Operasional Bendahara (BKM-OPB)</option>
+                        <option value="BKT">2. Pemasukan Kas Operasional Taktis (BKM-OPT)</option>
                         <option value="OPB">3. Pengeluaran Rutin Bendahara (BKK-OPB)</option>
                         <option value="OPT">4. Pengeluaran Dana Taktis Kepsek (BKK-OPT)</option>
                         <option value="TRF">5. Transfer Internal: Droping Kas Bendahara ke Taktis Kepsek (OPB & BKT Otomatis)</option>
@@ -1633,7 +1656,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Komponen Operasional</label>
+                    <label id="lbl-form-uraian" class="block text-xs font-semibold text-slate-600 mb-1">Komponen Operasional / Sumber Pemasukan</label>
                     <select id="form-uraian" class="w-full border rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600"></select>
                 </div>
 
@@ -3166,9 +3189,24 @@ function renderAll() {
     const listTx = filteredTransactions !== null ? filteredTransactions : data.transaksi;
 
     let totalBKM = 0, totalBKT = 0, totalOPB = 0, totalOPT = 0;
+    let bkmYayasan = 0, bkmSisaSaldo = 0, bkmLainnya = 0;
+    let bktYayasan = 0, bktSisaSaldo = 0, bktLainnya = 0;
     listTx.forEach(t => {
-        if (t.tipe === 'BKM') totalBKM += getTxMasuk(t);
-        if (t.tipe === 'BKT') totalBKT += getTxMasuk(t);
+        const komp = getTxKomponen(t);
+        if (t.tipe === 'BKM') {
+            const v = getTxMasuk(t);
+            totalBKM += v;
+            if (komp === 'Pemasukan dari Yayasan') bkmYayasan += v;
+            else if (komp === 'Sisa Saldo Bulan Lalu / Sebelumnya') bkmSisaSaldo += v;
+            else bkmLainnya += v;
+        }
+        if (t.tipe === 'BKT') {
+            const v = getTxMasuk(t);
+            totalBKT += v;
+            if (komp === 'Pemasukan dari Yayasan') bktYayasan += v;
+            else if (komp === 'Sisa Saldo Bulan Lalu / Sebelumnya') bktSisaSaldo += v;
+            else bktLainnya += v;
+        }
         if (t.tipe === 'OPB') totalOPB += getTxKeluar(t);
         if (t.tipe === 'OPT') totalOPT += getTxKeluar(t);
     });
@@ -3215,13 +3253,19 @@ function renderAll() {
 
     document.getElementById('uraian-sisa-bendahara').innerHTML = `
         <div class="flex justify-between"><span>Saldo Awal Kas Bendahara:</span> <b>${formatRupiah(saldoAwalFilterBendahara)}</b></div>
-        <div class="flex justify-between text-emerald-600"><span>Penerimaan Kas Masuk (BKM):</span> <b>+${formatRupiah(totalBKM)}</b></div>
-        <div class="flex justify-between text-rose-600"><span>Pengeluaran Rutin (OPB):</span> <b>-${formatRupiah(totalOPB)}</b></div>
+        <div class="flex justify-between text-emerald-700 pl-2"><span>• Pemasukan dari Yayasan:</span> <b>+${formatRupiah(bkmYayasan)}</b></div>
+        <div class="flex justify-between text-teal-700 pl-2"><span>• Sisa Saldo Bulan Lalu/Sebelumnya:</span> <b>+${formatRupiah(bkmSisaSaldo)}</b></div>
+        <div class="flex justify-between text-emerald-600 pl-2"><span>• Pemasukan Lainnya (SPP/Dll):</span> <b>+${formatRupiah(bkmLainnya)}</b></div>
+        <div class="flex justify-between text-emerald-800 font-bold border-t border-emerald-100 pt-1"><span>Total Dana Masuk (BKM-OPB):</span> <b>+${formatRupiah(totalBKM)}</b></div>
+        <div class="flex justify-between text-rose-600"><span>Pengeluaran Rutin (BKK-OPB):</span> <b>-${formatRupiah(totalOPB)}</b></div>
     `;
     document.getElementById('uraian-sisa-taktis').innerHTML = `
         <div class="flex justify-between"><span>Saldo Awal Kas Taktis:</span> <b>${formatRupiah(saldoAwalFilterTaktis)}</b></div>
-        <div class="flex justify-between text-blue-600"><span>Penerimaan Kas Taktis (BKT):</span> <b>+${formatRupiah(totalBKT)}</b></div>
-        <div class="flex justify-between text-rose-600"><span>Pengeluaran Taktis (OPT):</span> <b>-${formatRupiah(totalOPT)}</b></div>
+        <div class="flex justify-between text-blue-700 pl-2"><span>• Pemasukan dari Yayasan:</span> <b>+${formatRupiah(bktYayasan)}</b></div>
+        <div class="flex justify-between text-sky-700 pl-2"><span>• Sisa Saldo Bulan Lalu/Sebelumnya:</span> <b>+${formatRupiah(bktSisaSaldo)}</b></div>
+        <div class="flex justify-between text-blue-600 pl-2"><span>• Dropping / Pemasukan Lainnya:</span> <b>+${formatRupiah(bktLainnya)}</b></div>
+        <div class="flex justify-between text-blue-800 font-bold border-t border-amber-100 pt-1"><span>Total Dana Masuk (BKM-OPT):</span> <b>+${formatRupiah(totalBKT)}</b></div>
+        <div class="flex justify-between text-rose-600"><span>Pengeluaran Taktis (BKK-OPT):</span> <b>-${formatRupiah(totalOPT)}</b></div>
     `;
 
     const santriCount = unitSantri > 0 ? unitSantri : 1;
@@ -3399,6 +3443,19 @@ function renderArusKasBulananGabungan() {
     const totalMasukBulan = txsBulanIni.reduce((acc, t) => acc + getTxMasuk(t), 0);
     const totalKeluarBulan = txsBulanIni.reduce((acc, t) => acc + getTxKeluar(t), 0);
 
+    let masukYayasanBulan = 0;
+    let masukSisaSaldoInputBulan = 0;
+    let masukLainnyaBulan = 0;
+    txsBulanIni.forEach(t => {
+        const m = getTxMasuk(t);
+        if (m > 0) {
+            const komp = getTxKomponen(t);
+            if (komp === 'Pemasukan dari Yayasan') masukYayasanBulan += m;
+            else if (komp === 'Sisa Saldo Bulan Lalu / Sebelumnya') masukSisaSaldoInputBulan += m;
+            else masukLainnyaBulan += m;
+        }
+    });
+
     const mtdBulanIni = totalKeluarBulan / santriCount;
     const ytdBulanIni = (ytdAccumulatedKeluar + totalKeluarBulan) / santriCount;
 
@@ -3406,6 +3463,14 @@ function renderArusKasBulananGabungan() {
     document.getElementById('ak-bulan-keluar').innerText = formatRupiah(totalKeluarBulan);
     document.getElementById('ak-bulan-mtd').innerText = `${formatRupiah(mtdBulanIni)} / santri`;
     document.getElementById('ak-bulan-ytd').innerText = `${formatRupiah(ytdBulanIni)} / santri`;
+
+    const setAkTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+    setAkTxt('ak-ringkas-sisa-saldo', formatRupiah(saldoAwalBulan + masukSisaSaldoInputBulan));
+    setAkTxt('ak-ringkas-sisa-saldo-ket', `Bawaan: ${formatRupiah(saldoAwalBulan)} | Input Sisa Saldo: ${formatRupiah(masukSisaSaldoInputBulan)}`);
+    setAkTxt('ak-ringkas-yayasan', formatRupiah(masukYayasanBulan));
+    setAkTxt('ak-ringkas-lainnya', formatRupiah(masukLainnyaBulan));
+    setAkTxt('ak-ringkas-total-masuk', formatRupiah(totalMasukBulan));
+    setAkTxt('ak-ringkas-total-tersedia', `Total Dana Tersedia: ${formatRupiah(saldoAwalBulan + totalMasukBulan)}`);
 
     const tbody = document.getElementById('table-arus-kas-bulan-body');
     tbody.innerHTML = '';
@@ -3440,11 +3505,11 @@ function renderArusKasBulananGabungan() {
             const mtdRow = runningKeluarBulan / santriCount;
             const ytdRow = (ytdAccumulatedKeluar + runningKeluarBulan) / santriCount;
 
-            let tipeLabel = 'Bendahara (Rutin)';
+            let tipeLabel = 'Bendahara (BKK-OPB)';
             let badgeClass = 'badge-opb';
-            if (t.tipe === 'BKM') { tipeLabel = 'Kas Bendahara (In)'; badgeClass = 'badge-bkm'; }
-            else if (t.tipe === 'BKT') { tipeLabel = 'Kas Taktis (In)'; badgeClass = 'badge-bkt'; }
-            else if (t.tipe === 'OPT') { tipeLabel = 'Kepsek Taktis (Out)'; badgeClass = 'badge-opt'; }
+            if (t.tipe === 'BKM') { tipeLabel = 'Kas Bendahara (BKM-OPB)'; badgeClass = 'badge-bkm'; }
+            else if (t.tipe === 'BKT') { tipeLabel = 'Kas Taktis (BKM-OPT)'; badgeClass = 'badge-bkt'; }
+            else if (t.tipe === 'OPT') { tipeLabel = 'Kepsek Taktis (BKK-OPT)'; badgeClass = 'badge-opt'; }
 
             tbody.innerHTML += `
                 <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
@@ -3487,10 +3552,10 @@ function renderJurnalTable(list) {
         let badgeClass = 'badge-bkm';
         let badgeLabel = 'Kas Masuk Bendahara (BKM)';
 
-        if (t.tipe === 'BKM') { badgeClass = 'badge-bkm'; badgeLabel = 'Yayasan (BKM)'; }
-        else if (t.tipe === 'BKT') { badgeClass = 'badge-bkt'; badgeLabel = 'Taktis Masuk (BKT)'; }
-        else if (t.tipe === 'OPB') { badgeClass = 'badge-opb'; badgeLabel = 'Bendahara (OPB)'; }
-        else if (t.tipe === 'OPT') { badgeClass = 'badge-opt'; badgeLabel = 'Kepsek Taktis (OPT)'; }
+        if (t.tipe === 'BKM') { badgeClass = 'badge-bkm'; badgeLabel = 'Kas Masuk (BKM-OPB)'; }
+        else if (t.tipe === 'BKT') { badgeClass = 'badge-bkt'; badgeLabel = 'Taktis Masuk (BKM-OPT)'; }
+        else if (t.tipe === 'OPB') { badgeClass = 'badge-opb'; badgeLabel = 'Bendahara (BKK-OPB)'; }
+        else if (t.tipe === 'OPT') { badgeClass = 'badge-opt'; badgeLabel = 'Kepsek Taktis (BKK-OPT)'; }
 
         const realIndex = db[currentJenjang].transaksi.findIndex(item => item === t);
         const masukVal = getTxMasuk(t);
@@ -4317,7 +4382,18 @@ function openModal(isEdit = false, index = -1) {
             onTipeChange(false);
             if (tglInput) tglInput.value = trx.tanggal || '';
             if (document.getElementById('form-kode')) document.getElementById('form-kode').value = trx.kode || '';
-            if (document.getElementById('form-uraian')) document.getElementById('form-uraian').value = getTxKomponen(trx);
+            const uraianEl = document.getElementById('form-uraian');
+            const kompVal = getTxKomponen(trx);
+            if (uraianEl) {
+                const hasOpt = Array.from(uraianEl.options || []).some(o => o.value === kompVal);
+                if (!hasOpt && kompVal && kompVal !== '-') {
+                    const extraOpt = document.createElement('option');
+                    extraOpt.value = kompVal;
+                    extraOpt.textContent = kompVal;
+                    uraianEl.appendChild(extraOpt);
+                }
+                uraianEl.value = kompVal;
+            }
             if (document.getElementById('form-rincian')) document.getElementById('form-rincian').value = getTxRincian(trx);
             if (document.getElementById('form-nominal')) document.getElementById('form-nominal').value = formatNumberDot(trx.nominal || trx.masuk || trx.keluar || 0);
         }
@@ -4342,14 +4418,23 @@ function closeModal() {
 function onTipeChange(generateNewCode = false) {
     const tipeSelect = document.getElementById('form-tipe');
     const uraianSelect = document.getElementById('form-uraian');
+    const lblUraian = document.getElementById('lbl-form-uraian');
     if (!tipeSelect || !uraianSelect) return;
     
     const tipe = tipeSelect.value;
     uraianSelect.innerHTML = '';
+
+    if (lblUraian) {
+        lblUraian.innerText = (tipe === 'BKM' || tipe === 'BKT')
+            ? 'Sumber Pemasukan Dana'
+            : 'Komponen Operasional';
+    }
     
     let options = [];
     if (tipe === 'BKM') {
         options = [
+            'Pemasukan dari Yayasan',
+            'Sisa Saldo Bulan Lalu / Sebelumnya',
             'Sumbangan Pembinaan Pendidikan (SPP)',
             'Infaq Pengembangan Lembaga & Gedung',
             'Pendaftaran Santri Baru & Tes Masuk',
@@ -4373,6 +4458,8 @@ function onTipeChange(generateNewCode = false) {
         ];
     } else if (tipe === 'BKT') {
         options = [
+            'Pemasukan dari Yayasan',
+            'Sisa Saldo Bulan Lalu / Sebelumnya',
             'Penerimaan Dropping dari Kas Bendahara',
             'Penerimaan Taktis / Donasi Langsung',
             'Lain-lain Penerimaan Kas Taktis'
