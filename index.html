@@ -196,6 +196,38 @@
 
         <!-- ================= PAGE 1: DASHBOARD & GRAFIK TREND ================= -->
         <section id="page-dashboard" class="space-y-6">
+            <!-- WELCOME & CONTINUOUS OPERATIONS BANNER -->
+            <div id="welcome-fresh-banner" class="bg-gradient-to-r from-emerald-900 via-teal-950 to-slate-900 text-white p-5 rounded-2xl shadow-xl border border-emerald-700/80 space-y-3 no-print">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-2xl border border-white/20 shadow-inner flex-shrink-0">
+                            ✨
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h3 class="font-extrabold text-base text-white tracking-wide">Sistem Keuangan Terpadu — Kondisi Siap Input Pertama Kali</h3>
+                                <span id="badge-mode-sistem" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-emerald-950 uppercase shadow-sm">Siap Pakai</span>
+                                <span id="badge-lock-status-dash" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">🔓 Periode Terbuka</span>
+                            </div>
+                            <p class="text-xs text-emerald-200 mt-1">Pembukuan siap dimulai dari awal (0 transaksi). Tetapkan Saldo Awal per 1 Juli atau langsung catat transaksi perdana lembaga.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openModalSaldoAwal()" class="bg-amber-500 hover:bg-amber-600 text-emerald-950 font-bold px-3 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                            <span>⚙️</span> Atur Saldo Awal
+                        </button>
+                        <button onclick="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-xl text-xs transition shadow flex items-center gap-1.5">
+                            <span>➕</span> Catat Transaksi
+                        </button>
+                        <button onclick="openModalSantri()" class="bg-emerald-950 hover:bg-emerald-900 text-emerald-200 hover:text-white font-semibold px-3 py-2 rounded-xl text-xs transition border border-emerald-700 flex items-center gap-1.5">
+                            <span>👨‍🎓</span> Kelola Santri
+                        </button>
+                        <button onclick="openModalTutupBuku()" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-3 py-2 rounded-xl text-xs transition border border-white/20 flex items-center gap-1.5">
+                            <span>🔒</span> Tutup Buku Bulan Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm border-l-4 border-l-emerald-500">
                     <p class="text-xs font-semibold text-slate-500 uppercase">Total Pemasukan Kas</p>
@@ -1191,6 +1223,12 @@
                         <p class="text-xs text-slate-500">Monitoring pembayaran iuran bulanan santri (Juli s/d Juni), rekap tunggakan, dan cetak invoice resmi.</p>
                     </div>
                     <div class="flex flex-wrap gap-2 role-admin-only">
+                        <button onclick="openModalSantri()" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                            <span>👨‍🎓</span> Tambah Data Santri
+                        </button>
+                        <button onclick="openModalNaikKelas()" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                            <span>📈</span> Kenaikan Kelas Massal
+                        </button>
                         <button onclick="openModalBayarSPP()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1.5">
                             <span>➕</span> Catat Bayar SPP
                         </button>
@@ -1408,6 +1446,84 @@
                 <button onclick="savePengaturan()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition">
                     Simpan Pengaturan Pengesahan
                 </button>
+            </div>
+
+            <!-- MANAJEMEN DATA & SIKLUS BERKESINAMBUNGAN -->
+            <div id="section-siklus-berkesinambungan" class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <span>🔄</span> Status Data & Siklus Pembukuan Berkesinambungan
+                    </h3>
+                    <span class="text-xs bg-emerald-100 text-emerald-800 font-bold px-2.5 py-0.5 rounded-full border border-emerald-300">
+                        Multi-Tahun & Multi-Bulan
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500">Kelola status kebersihan data untuk memulai pembukuan pertama kali, kunci periode tutup buku bulanan, dan transisi tahun ajaran baru.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                    <!-- KOTAK 1: KELOLA KEBERSIHAN DATA / FIRST TIME INPUT -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">🧹</span>
+                            <div>
+                                <h4 class="font-bold text-xs text-slate-800">Mode Data & Kesiapan Input Perdana</h4>
+                                <p class="text-[11px] text-slate-500">Mulai buku kas baru yang bersih atau coba fitur dengan data simulasi.</p>
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-1">
+                            <button onclick="resetDataKeAwalBersih()" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-2 px-3 rounded-lg text-xs shadow-sm transition flex items-center justify-center gap-2">
+                                <span>🧼</span> Bersihkan Data Transaksi (Siap Input Pertama Kali)
+                            </button>
+                            <button onclick="muatDataSimulasiDemo()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-2 px-3 rounded-lg text-xs transition flex items-center justify-center gap-2">
+                                <span>📥</span> Muat Data Simulasi / Contoh (Uji Coba Demo)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- KOTAK 2: TUTUP BUKU & TRANSISI TAHUN AJARAN -->
+                    <div class="bg-emerald-50/50 p-4 rounded-xl border border-emerald-200 space-y-3">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">📅</span>
+                            <div>
+                                <h4 class="font-bold text-xs text-emerald-950">Siklus Bulanan & Tutup Buku Akhir Tahun</h4>
+                                <p class="text-[11px] text-emerald-700">Kunci transaksi bulanan dan gulirkan saldo akhir ke TA baru.</p>
+                            </div>
+                        </div>
+                        <div class="space-y-2 pt-1">
+                            <button onclick="openModalTutupBuku()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2 px-3 rounded-lg text-xs shadow-sm transition flex items-center justify-center gap-2">
+                                <span>🔒</span> Kunci & Tutup Buku Bulan Ini
+                            </button>
+                            <button onclick="openModalRolloverTA()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-3 rounded-lg text-xs shadow-sm transition flex items-center justify-center gap-2">
+                                <span>🚀</span> Transisi ke Tahun Ajaran Baru (Roll-Over Saldo)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUDIT TRAIL / LOG AKTIVITAS KEUANGAN -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex justify-between items-center border-b pb-2">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                        <span>📜</span> Rekam Jejak Audit & Log Aktivitas Keuangan
+                    </h3>
+                    <span class="text-[11px] text-slate-500 italic">Transparansi dan akuntabilitas multi-pengguna</span>
+                </div>
+                <div class="overflow-x-auto max-h-60 border rounded-lg">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                            <tr>
+                                <th class="p-2 text-center" width="5%">No</th>
+                                <th class="p-2" width="22%">Waktu</th>
+                                <th class="p-2" width="18%">Pengguna (Role)</th>
+                                <th class="p-2">Uraian Aktivitas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-audit-log-body">
+                            <tr><td colspan="4" class="p-3 text-center text-slate-400 italic">Belum ada riwayat aktivitas</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- KELOLA PENGGUNA MULTI-USER (SUPERADMIN ONLY) -->
@@ -2015,11 +2131,194 @@
     </div>
 
 
+    <!-- MODAL 13: KELOLA / TAMBAH DATA SANTRI BARU -->
+    <div id="modal-santri" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="font-bold text-base text-slate-800" id="modal-santri-title">Tambah Data Santri Baru</h3>
+                    <p class="text-xs text-slate-500">Daftarkan santri ke dalam sistem SPP & Tabungan.</p>
+                </div>
+                <button onclick="closeModalSantri()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
+            <form onsubmit="saveSantriBaru(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="santri-edit-id" value="">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Nomor Induk Santri (NIS)</label>
+                        <input type="text" id="santri-input-nis" required class="w-full border rounded-lg p-2 font-mono" placeholder="Contoh: 26270101">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Kelas / Kamar</label>
+                        <input type="text" id="santri-input-kelas" required class="w-full border rounded-lg p-2" placeholder="7A / 8B / 9A">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Nama Lengkap Santri</label>
+                    <input type="text" id="santri-input-nama" required class="w-full border rounded-lg p-2 font-bold text-slate-800" placeholder="Nama lengkap santri...">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Kewajiban SPP / IAK Bulanan (Rp)</label>
+                    <input type="number" id="santri-input-spp" required min="0" value="1500000" class="w-full border rounded-lg p-2 font-bold text-emerald-800">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">Nama Wali Santri</label>
+                        <input type="text" id="santri-input-wali" class="w-full border rounded-lg p-2" placeholder="Nama Ayah / Ibu">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">No. Kontak / WA</label>
+                        <input type="text" id="santri-input-kontak" class="w-full border rounded-lg p-2" placeholder="08xxxxxxxxxx">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 border-t pt-3">
+                    <button type="button" onclick="closeModalSantri()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+                    <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow-sm">Simpan Santri</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 14: TUTUP BUKU BULANAN & KUNCI TRANSAKSI -->
+    <div id="modal-tutup-buku" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="font-bold text-base text-slate-800">Penutupan Kas & Tutup Buku Bulanan</h3>
+                    <p class="text-xs text-slate-500">Kunci transaksi bulan ini setelah laporan disahkan Yayasan / Kepala Sekolah.</p>
+                </div>
+                <button onclick="closeModalTutupBuku()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 grid grid-cols-2 gap-2 text-slate-700">
+                    <div>Bulan Periode: <b id="tb-info-bulan" class="text-emerald-800 font-bold">-</b></div>
+                    <div>Unit: <b id="tb-info-jenjang" class="text-emerald-800 font-bold uppercase">-</b></div>
+                    <div>Status Saat Ini: <span id="tb-info-status" class="font-bold text-amber-600">Terbuka</span></div>
+                    <div>Jumlah Transaksi: <b id="tb-info-count" class="font-mono">0</b></div>
+                </div>
+                
+                <div class="bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 space-y-1.5">
+                    <div class="flex justify-between"><span>Total Penerimaan (BKM & BKT):</span><b id="tb-val-masuk" class="text-emerald-700">Rp 0</b></div>
+                    <div class="flex justify-between"><span>Total Pengeluaran (OPB & OPT):</span><b id="tb-val-keluar" class="text-rose-700">Rp 0</b></div>
+                    <div class="flex justify-between border-t border-emerald-200 pt-1.5"><span>Surplus / Defisit Bersih:</span><b id="tb-val-netto">Rp 0</b></div>
+                    <div class="flex justify-between border-t border-emerald-300 pt-1.5 text-slate-900 font-bold"><span>Posisi Saldo Kas Akhir:</span><b id="tb-val-saldo-akhir" class="text-emerald-950 text-sm font-mono">Rp 0</b></div>
+                </div>
+                
+                <div class="text-[11px] text-slate-500 italic bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-900">
+                    ⚠️ Saat periode bulan ditutup (terkunci), transaksi pada bulan tersebut tidak dapat ditambah, diedit, atau dihapus untuk menjaga keabsahan audit pembukuan.
+                </div>
+
+                <div class="flex justify-between items-center border-t pt-3">
+                    <button type="button" onclick="cetakBeritaAcaraKas()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold rounded-lg text-xs shadow-sm flex items-center gap-1">
+                        <span>📜</span> Cetak Berita Acara Kas
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeModalTutupBuku()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-lg">Tutup</button>
+                        <button type="button" id="btn-toggle-kunci-bulan" onclick="toggleKunciBulan()" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg shadow">
+                            🔒 Kunci & Tutup Buku
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 15: ROLLOVER PINDAH TAHUN AJARAN BARU -->
+    <div id="modal-rollover-ta" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="font-bold text-base text-slate-800">Transisi Tutup Buku Akhir Tahun (Roll-Over TA)</h3>
+                    <p class="text-xs text-slate-500">Tutup buku tahun ajaran aktif dan gulirkan saldo akhir kas menjadi saldo awal TA baru.</p>
+                </div>
+                <button onclick="closeModalRolloverTA()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
+            <form onsubmit="eksekusiRolloverTA(event)" class="space-y-3.5 text-xs">
+                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 font-medium">Tahun Ajaran Berjalan:</span>
+                        <b id="ro-ta-aktif" class="font-bold text-slate-900">TA 2026/2027</b>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 font-medium">Saldo Kas Akhir Bendahara (per 30 Juni):</span>
+                        <b id="ro-saldo-bendahara" class="font-bold text-emerald-700 font-mono">Rp 0</b>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-600 font-medium">Saldo Kas Akhir Taktis Kepsek (per 30 Juni):</span>
+                        <b id="ro-saldo-taktis" class="font-bold text-emerald-700 font-mono">Rp 0</b>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-200 pt-1 font-bold text-slate-900">
+                        <span>Total Likuiditas Kas Digulirkan:</span>
+                        <b id="ro-saldo-total" class="font-bold text-emerald-950 font-mono">Rp 0</b>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Target Tahun Ajaran Baru Yang Dibuka</label>
+                    <select id="ro-target-ta" class="w-full border rounded-lg p-2 font-bold text-emerald-800 bg-white">
+                        <option value="2027/2028">TA 2027/2028 (Tahun Ajaran Baru Berikutnya)</option>
+                        <option value="2028/2029">TA 2028/2029</option>
+                    </select>
+                </div>
+
+                <div class="space-y-2 pt-1 border-t">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="ro-opt-rollover-saldo" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                        <span class="font-semibold text-slate-700">Otomatis tetapkan Saldo Akhir sebagai Saldo Awal per 1 Juli di TA Baru</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="ro-opt-naik-kelas" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                        <span class="font-semibold text-slate-700">Naikkan kelas seluruh santri secara massal (7 -> 8, 8 -> 9, 9 -> Alumni)</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="ro-opt-arsip" checked class="rounded text-emerald-600 focus:ring-emerald-500">
+                        <span class="font-semibold text-slate-700">Arsipkan data transaksi TA berjalan (tetap dapat dilihat melalui filter tahun)</span>
+                    </label>
+                </div>
+
+                <div class="flex justify-end gap-2 border-t pt-3">
+                    <button type="button" onclick="closeModalRolloverTA()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+                    <button type="submit" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg shadow">
+                        🚀 Proses Pindah Tahun Ajaran Baru
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 16: NAIK KELAS SANTRI MASSAL -->
+    <div id="modal-naik-kelas" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b pb-3">
+                <div>
+                    <h3 class="font-bold text-base text-slate-800">Proses Kenaikan Kelas Santri Massal</h3>
+                    <p class="text-xs text-slate-500">Pindahkan tingkat kelas seluruh santri aktif menjelang tahun ajaran baru.</p>
+                </div>
+                <button onclick="closeModalNaikKelas()" class="text-slate-400 hover:text-slate-600 font-bold">✕</button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-700">
+                <p>Sistem akan memproses tingkat kelas secara otomatis:</p>
+                <ul class="list-disc pl-5 space-y-1 font-medium text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                    <li>Kelas 7 (7A, 7B, dll) ➔ Naik ke <b>Kelas 8</b></li>
+                    <li>Kelas 8 (8A, 8B, dll) ➔ Naik ke <b>Kelas 9</b></li>
+                    <li>Kelas 9 (Tingkat Akhir) ➔ Berstatus <b>Alumni / Lulus</b></li>
+                </ul>
+                <p class="text-slate-500 text-[11px] italic">Saldo tabungan santri dan riwayat pembayaran SPP masa lalu akan tetap tersimpan utuh dan tidak terhapus.</p>
+                <div class="flex justify-end gap-2 border-t pt-3">
+                    <button type="button" onclick="closeModalNaikKelas()" class="px-3 py-1.5 text-slate-600 hover:bg-slate-100 rounded-lg">Batal</button>
+                    <button type="button" onclick="eksekusiNaikKelasMassal()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow">
+                        Konfirmasi Naik Kelas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- CORE JAVASCRIPT SYSTEM ENGINE -->
     <script>
 // === SISTEM KEUANGAN TERPADU - MA'HAD IMAM SYAFI'I SERANG ===
 
-// Build version: 2.0 (Integrated & Verified)
+// Build version: 2.5 (Continuous Operations & First-Time Ready)
 
 // PART 1: CORE SETUP, AUTH, ROLES, JENJANG, HELPERS
 let currentJenjang = 'putra';
@@ -2364,71 +2663,25 @@ function loadStorage() {
     const saved = localStorage.getItem('mahad_keuangan_v10_revised');
     if (saved) {
         try {
-            db = JSON.parse(saved);
+            window.appData = JSON.parse(saved);
             ['putra', 'putri'].forEach(k => {
-                if (!db[k]) db[k] = JSON.parse(JSON.stringify(defaultDB[k]));
-                if (!db[k].transaksi) db[k].transaksi = [];
-                if (!db[k].tabungan) db[k].tabungan = { rekening: [], mutasi: [] };
-                if (!db[k].baksos) db[k].baksos = { donasi: [], penyaluran: [] };
-                if (!db[k].mou) db[k].mou = [];
-                if (!db[k].mbg) db[k].mbg = { belanja: [], menu: [] };
-                if (!db[k].spp) db[k].spp = { santriList: [], pembayaran: [] };
-                if (!db[k].kwitansi) db[k].kwitansi = [];
+                if (!window.appData[k]) window.appData[k] = { transaksi: [] };
+                if (!window.appData[k].transaksi) window.appData[k].transaksi = [];
+                if (!window.appData[k].tabungan) window.appData[k].tabungan = { santri: [], mutasi: [] };
+                if (!window.appData[k].baksos) window.appData[k].baksos = { donasi: [], penyaluran: [] };
+                if (!window.appData[k].mbg) window.appData[k].mbg = { belanja: [], menu: {} };
+                if (!window.appData[k].spp) window.appData[k].spp = { santri: [], pembayaran: [] };
             });
-        } catch(e) {
-            db = JSON.parse(JSON.stringify(defaultDB));
+            if (!window.appData.closedMonths) window.appData.closedMonths = {};
+            if (!window.appData.auditLog) window.appData.auditLog = [];
+            return;
+        } catch (e) {
+            console.error('Error parsing stored appData, starting clean', e);
         }
-    } else {
-        db = JSON.parse(JSON.stringify(defaultDB));
-        saveStorage();
     }
-
-    const nLembaga = localStorage.getItem('cfg_nama_lembaga') || "MA'HAD IMAM SYAFI'I SERANG";
-    const aLembaga = localStorage.getItem('cfg_alamat_lembaga') || "Jl. Raya Serang - Pandeglang, Banten";
-    const kLembaga = localStorage.getItem('cfg_kontak_lembaga') || "+62 812-3456-7890";
-    const logoData = localStorage.getItem('cfg_logo_lembaga') || "";
-
-    document.getElementById('cfg-nama-lembaga').value = nLembaga;
-    document.getElementById('cfg-alamat-lembaga').value = aLembaga;
-    document.getElementById('cfg-kontak-lembaga').value = kLembaga;
-
-    document.getElementById('sidebar-nama-lembaga').innerText = nLembaga;
-    document.getElementById('print-header-nama').innerText = nLembaga;
-    document.getElementById('print-header-alamat').innerText = aLembaga;
-    document.getElementById('print-header-kontak').innerText = `Telp / WhatsApp: ${kLembaga}`;
-
-    document.getElementById('pdf-header-nama').innerText = nLembaga;
-    document.getElementById('pdf-header-alamat').innerText = aLembaga;
-    document.getElementById('pdf-header-kontak').innerText = `Telp / WhatsApp: ${kLembaga}`;
-
-    document.getElementById('buku-header-nama').innerText = nLembaga;
-    document.getElementById('buku-header-alamat').innerText = aLembaga;
-    document.getElementById('buku-header-kontak').innerText = `Telp / WhatsApp: ${kLembaga}`;
-    document.getElementById('ak-header-nama').innerText = nLembaga;
-    document.getElementById('ak-header-alamat').innerText = aLembaga;
-    document.getElementById('ak-header-kontak').innerText = `Telp / WhatsApp: ${kLembaga}`;
-
-    renderLogoDisplay(logoData);
-
-    const kName = localStorage.getItem('cfg_nama_kepsek') || "Ustadz H. Dadi Slamet Riyadi, Lc.";
-    const kNiy = localStorage.getItem('cfg_niy_kepsek') || "NIY. 19850612 201201 1 001";
-    const bName = localStorage.getItem('cfg_nama_bendahara') || "Ustadz Dadi Slamet Riyadi, S.E.";
-    const bNiy = localStorage.getItem('cfg_niy_bendahara') || "NIY. 19900824 201601 1 002";
-
-    document.getElementById('cfg-nama-kepsek').value = kName;
-    document.getElementById('cfg-niy-kepsek').value = kNiy;
-    document.getElementById('cfg-nama-bendahara').value = bName;
-    document.getElementById('cfg-niy-bendahara').value = bNiy;
-
-    document.getElementById('lbl-nama-kepsek').innerText = kName;
-    document.getElementById('lbl-niy-kepsek').innerText = kNiy;
-    document.getElementById('lbl-nama-bendahara').innerText = bName;
-    document.getElementById('lbl-niy-bendahara').innerText = bNiy;
-
-    const tglString = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-    document.getElementById('lbl-tgl-ttd').innerText = tglString;
-    document.getElementById('print-tanggal').innerText = tglString;
-    document.getElementById('buku-tgl-cetak').innerText = tglString;
+    
+    // Inisialisasi awal bersih (Siap Pakai untuk Input Pertama Kali)
+    initCleanAppData();
 }
 
 function saveStorage() {
@@ -3831,6 +4084,13 @@ function saveTransaksi(e) {
     const rincian = document.getElementById('form-rincian')?.value || '';
     const nominal = parseFloat(document.getElementById('form-nominal')?.value) || 0;
     
+    const mStr = tanggal ? tanggal.split('-')[1] : '';
+    const yStr = tanggal ? tanggal.split('-')[0] : '';
+    if (typeof isMonthLocked === 'function' && isMonthLocked(mStr, yStr, jenjang)) {
+        alert("PERIODE TERKUNCI:\nPembukuan periode bulan " + mStr + "/" + yStr + " telah DITUTUP BUKU.\nTransaksi tidak dapat ditambahkan atau diubah. Silakan buka kunci periode terlebih dahulu di menu Tutup Buku jika diperlukan.");
+        return;
+    }
+
     if (!tanggal || nominal <= 0 || !rincian) {
         alert('Mohon lengkapi Tanggal, Rincian, dan Nominal transaksi!');
         return;
@@ -3905,6 +4165,9 @@ function saveTransaksi(e) {
     // Sort transactions chronologically
     tList.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
     
+    if (typeof logAudit === 'function') {
+        logAudit("Mencatat transaksi [" + kode + "] \"" + rincian + "\" nominal " + formatRupiah(nominal) + " (" + tipe + ") unit " + jenjang.toUpperCase());
+    }
     saveStorage();
     closeModal();
     renderAll();
@@ -4373,6 +4636,12 @@ function renderTabungan() {
                     <td class="p-2.5 text-center no-print space-x-1">
                         <button onclick="cetakBukuTabunganSantri('${s.id}')" class="px-2 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded text-[11px] font-medium shadow-sm" title="Cetak Buku Rekening">
                             🖨️ Cetak Buku
+                        </button>
+                        <button onclick="openModalSantri(true, '${s.id}')" class="px-2 py-1 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-medium shadow-sm" title="Edit Data Santri">
+                            ✏️ Edit
+                        </button>
+                        <button onclick="deleteSantri('${s.id}')" class="px-2 py-1 bg-rose-500 hover:bg-rose-600 text-white rounded text-[11px] font-medium shadow-sm" title="Hapus Santri">
+                            🗑️
                         </button>
                     </td>
                 `;
@@ -6265,11 +6534,831 @@ window.restoreDatabase = restoreDatabase;
 document.addEventListener("DOMContentLoaded", function() {
     loadStorage();
     checkAuthStatus();
-    seedRealisticInitialData();
     renderLogoDisplay();
     syncFiltersUI();
+    if (typeof renderAuditLog === 'function') renderAuditLog();
     renderAll();
 });
+
+
+// ==========================================
+// CODE PART 6: SIKLUS BERKESINAMBUNGAN, TUTUP BUKU, ROLL-OVER TA, MANAJEMEN SANTRI & AUDIT TRAIL
+// ==========================================
+
+// --- 1. AUDIT TRAIL & LOG AKTIVITAS KEUANGAN ---
+function logAudit(action) {
+    if (!window.appData) return;
+    if (!Array.isArray(window.appData.auditLog)) window.appData.auditLog = [];
+    
+    const user = window.currentUser ? window.currentUser.name : 'Sistem Pembukuan';
+    const role = window.currentUser ? window.currentUser.role : 'admin';
+    
+    const entry = {
+        id: 'audit-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        waktu: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+        user,
+        role,
+        action
+    };
+    
+    window.appData.auditLog.unshift(entry);
+    if (window.appData.auditLog.length > 250) {
+        window.appData.auditLog.pop();
+    }
+    
+    renderAuditLog();
+}
+
+function renderAuditLog() {
+    const tbody = document.getElementById('table-audit-log-body');
+    if (!tbody) return;
+    
+    const logs = (window.appData && window.appData.auditLog) || [];
+    if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="p-3 text-center text-slate-400 italic">Belum ada riwayat aktivitas tercatat</td></tr>';
+        return;
+    }
+    
+    tbody.innerHTML = logs.slice(0, 50).map((l, idx) => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50 transition text-[11px]">
+            <td class="p-2 text-center text-slate-400 font-mono">${idx + 1}</td>
+            <td class="p-2 font-mono text-slate-600">${l.waktu}</td>
+            <td class="p-2 font-bold text-emerald-800">${l.user} <span class="text-[10px] text-slate-500 font-normal">(${l.role})</span></td>
+            <td class="p-2 text-slate-800 font-medium">${l.action}</td>
+        </tr>
+    `).join('');
+}
+
+// --- 2. KONDISI SIAP PAKAI PERTAMA KALI (CLEAN SLATE PRODUCTION STATE) ---
+function initCleanAppData() {
+    window.masterKategori = {
+        penerimaanBendahara: [
+            { code: "101", name: "Sumbangan Pembinaan Pendidikan (SPP)" },
+            { code: "102", name: "Infaq Pengembangan Lembaga & Gedung" },
+            { code: "103", name: "Pendaftaran Santri Baru & Tes Masuk" },
+            { code: "104", name: "Bantuan Operasional Pesantren / BOS" },
+            { code: "105", name: "Donasi, Wakaf & Zakat Ma'had" },
+            { code: "106", name: "Penerimaan Unit Usaha Ma'had & Kantin" },
+            { code: "107", name: "Lain-lain Penerimaan Sah" }
+        ],
+        pengeluaranBendahara: [
+            { code: "201", name: "Gaji & Tunjangan Asatidzah / Pegawai" },
+            { code: "202", name: "Konsumsi, Dapur & MBG Santri" },
+            { code: "203", name: "Listrik, Air (PDAM), Internet & Utilitas" },
+            { code: "204", name: "Pemeliharaan Gedung, Asrama & Fasilitas" },
+            { code: "205", name: "Kegiatan Belajar, Modul & Ujian Pesantren" },
+            { code: "206", name: "ATK, Kantor & Cetak Laporan" },
+            { code: "207", name: "Transfer Dropping Kas Taktis Kepsek" },
+            { code: "208", name: "Lain-lain Pengeluaran Operasional" }
+        ],
+        penerimaanTaktis: [
+            { code: "301", name: "Penerimaan Dropping dari Kas Bendahara" },
+            { code: "302", name: "Penerimaan Taktis / Donasi Langsung" },
+            { code: "303", name: "Lain-lain Penerimaan Kas Taktis" }
+        ],
+        pengeluaranTaktis: [
+            { code: "401", name: "Keperluan Darurat / Medis Santri & Asatidzah" },
+            { code: "402", name: "Konsumsi Tamu, Wali Santri & Tokoh" },
+            { code: "403", name: "Transport & Akomodasi Mendesak Kepsek" },
+            { code: "404", name: "Santunan & Bantuan Sosial Cepat" },
+            { code: "405", name: "Lain-lain Belanja Taktis Mendesak" }
+        ]
+    };
+
+    const defaultMenu = {
+        Senin: { sarapan: "Nasi Uduk + Telur Balado", siang: "Nasi Putih + Rendang Daging + Sayur Sop", malam: "Nasi Putih + Telur Dadar + Capcay" },
+        Selasa: { sarapan: "Bubur Ayam Lengkap", siang: "Nasi Putih + Ayam Bakar Lengkuas + Sayur Lodeh", malam: "Nasi Putih + Semur Tahu Tempe + Kangkung" },
+        Rabu: { sarapan: "Lontong Sayur Betawi", siang: "Nasi Putih + Ikan Gurame Asam Manis + Sayur Asem", malam: "Nasi Goreng Kampung + Telur Ceplok" },
+        Kamis: { sarapan: "Nasi Kuning Komplit", siang: "Nasi Putih + Ayam Serundeng + Sambal Ijo", malam: "Nasi Putih + Orek Tempe + Bayam Jagung" },
+        Jumat: { sarapan: "Nasi Goreng Spesial Santri", siang: "Nasi Kebuli / Mandhi Ayam + Jeruk Manis", malam: "Nasi Putih + Soto Ayam Lamongan" },
+        Sabtu: { sarapan: "Roti Manis + Susu Kedelai", siang: "Nasi Putih + Ikan Tongkol Balado + Tumis Buncis", malam: "Nasi Putih + Opor Ayam + Sambal Terasi" },
+        Ahad: { sarapan: "Nasi Uduk Betawi + Bihun", siang: "Nasi Putih + Daging Gepuk Sapi + Sayur Sop", malam: "Nasi Putih + Telur Rebus Kari" }
+    };
+
+    const cleanObject = {
+        selectedYear: "2026",
+        selectedMonth: "07",
+        activeTA: "2026/2027",
+        isFresh: true,
+        closedMonths: {},
+        auditLog: [
+            {
+                id: 'audit-init',
+                waktu: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+                user: 'Super Administrator',
+                role: 'superadmin',
+                action: 'Inisialisasi sistem pembukuan baru (Kondisi Siap Input Pertama Kali)'
+            }
+        ],
+        identitas: {
+            namaLembaga: "MA'HAD IMAM SYAFI'I SERANG",
+            alamatLembaga: "Jl. Raya Serang - Pandeglang Km. 8, Baros, Kec. Baros, Serang, Banten",
+            nomorKontak: "(0254) 849-2026 / 0812-9876-5432",
+            emailLembaga: "keuangan@imamsyafii-serang.sch.id",
+            pimpinanLembaga: "K.H. Muhammad Ridwan, Lc., M.A.",
+            bendaharaLembaga: "Ustadz Salman Al-Farisi, S.E."
+        },
+        putra: {
+            santri: 0,
+            jumlahSantri: 0,
+            saldoLaluBendahara: 0,
+            saldoLaluTaktis: 0,
+            saldoAwalBendahara: 0,
+            saldoAwalTaktis: 0,
+            tanggalSaldoAwal: "2026-07-01",
+            transaksi: [],
+            rabData: { '2026/2027': {}, '2027/2028': {}, '2025/2026': {}, '2028/2029': {} },
+            bulanLalu: { 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            tahunLalu: { 'Pemasukan Yayasan': 0, 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            tabungan: { santri: [], mutasi: [] },
+            spp: { santri: [], pembayaran: [] },
+            mbg: { belanja: [], menu: defaultMenu },
+            baksos: { donasi: [], penyaluran: [] }
+        },
+        putri: {
+            santri: 0,
+            jumlahSantri: 0,
+            saldoLaluBendahara: 0,
+            saldoLaluTaktis: 0,
+            saldoAwalBendahara: 0,
+            saldoAwalTaktis: 0,
+            tanggalSaldoAwal: "2026-07-01",
+            transaksi: [],
+            rabData: { '2026/2027': {}, '2027/2028': {}, '2025/2026': {}, '2028/2029': {} },
+            bulanLalu: { 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            tahunLalu: { 'Pemasukan Yayasan': 0, 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            tabungan: { santri: [], mutasi: [] },
+            spp: { santri: [], pembayaran: [] },
+            mbg: { belanja: [], menu: defaultMenu },
+            baksos: { donasi: [], penyaluran: [] }
+        },
+        mou: [],
+        rab: {
+            "2026": {
+                putra: { "101": {}, "201": {} },
+                putri: { "101": {}, "201": {} }
+            }
+        }
+    };
+
+    window.appData = cleanObject;
+    if (typeof db !== 'undefined') {
+        db = cleanObject;
+    }
+    window.db = cleanObject;
+
+    saveStorage();
+}
+
+function resetDataKeAwalBersih() {
+    const role = window.currentUser ? window.currentUser.role : '';
+    if (role !== 'superadmin' && role !== 'admin') {
+        alert("Hanya Super Administrator atau Bendahara yang berhak mereset data sistem.");
+        return;
+    }
+
+    if (!confirm("KONFIRMASI PENGOSONGAN DATA:\n\nApakah Anda yakin ingin mengosongkan seluruh data transaksi uji coba agar sistem siap untuk diinput pertama kali secara nyata dari nol?\n\n• Seluruh transaksi buku kas akan dikosongkan (0 transaksi)\n• Seluruh mutasi tabungan & pembayaran SPP simulasi dibersihkan\n• Master kategori dan identitas lembaga tetap aman dipertahankan.")) {
+        return;
+    }
+
+    if (prompt("Ketik 'BERSIH' untuk konfirmasi final:") !== "BERSIH") {
+        alert("Konfirmasi dibatalkan.");
+        return;
+    }
+
+    ['putra', 'putri'].forEach(j => {
+        if (window.appData[j]) {
+            window.appData[j].transaksi = [];
+            window.appData[j].saldoAwalBendahara = 0;
+            window.appData[j].saldoAwalTaktis = 0;
+            if (window.appData[j].tabungan) window.appData[j].tabungan.mutasi = [];
+            if (window.appData[j].spp) window.appData[j].spp.pembayaran = [];
+            if (window.appData[j].mbg) window.appData[j].mbg.belanja = [];
+            if (window.appData[j].baksos) {
+                window.appData[j].baksos.donasi = [];
+                window.appData[j].baksos.penyaluran = [];
+            }
+        }
+    });
+
+    window.appData.closedMonths = {};
+    window.appData.isFresh = true;
+
+    logAudit("Mengosongkan seluruh data transaksi simulasi (Inisialisasi Input Perdana Bersih)");
+    saveStorage();
+    renderAll();
+
+    alert("Alhamdulillah! Sistem kini dalam kondisi 100% bersih dan siap untuk mulai digunakan menginput data transaksi riil pertama kali.");
+}
+
+function muatDataSimulasiDemo() {
+    if (!confirm("Muat dataset simulasi / demo lengkap untuk uji coba sistem? Transaksi contoh akan dimasukkan ke dalam unit Putra & Putri.")) {
+        return;
+    }
+
+    seedRealisticInitialData();
+    window.appData.isFresh = false;
+    logAudit("Memuat dataset simulasi / contoh untuk demonstrasi fitur sistem");
+    saveStorage();
+    renderAll();
+
+    alert("Data simulasi contoh berhasil dimuat! Anda dapat melihat visualisasi grafik, laporan, dan buku kas terisi.");
+}
+
+// --- 3. SISTEM TUTUP BUKU BULANAN & KUNCI TRANSAKSI ---
+function getMonthLockKey(bulan, tahun, jenjang) {
+    const b = bulan || (window.appData && window.appData.selectedMonth) || "07";
+    const y = tahun || (window.appData && window.appData.selectedYear) || "2026";
+    const j = jenjang || window.currentJenjang || "putra";
+    return `${j}_${y}-${b}`;
+}
+
+function isMonthLocked(bulan, tahun, jenjang) {
+    if (!window.appData || !window.appData.closedMonths) return false;
+    const key = getMonthLockKey(bulan, tahun, jenjang);
+    return !!window.appData.closedMonths[key];
+}
+
+function openModalTutupBuku() {
+    const modal = document.getElementById("modal-tutup-buku");
+    if (!modal) return;
+
+    const currM = (window.appData && window.appData.selectedMonth) || "07";
+    const currY = (window.appData && window.appData.selectedYear) || "2026";
+    const jenjang = window.currentJenjang || "putra";
+    const monthNames = { "07": "Juli", "08": "Agustus", "09": "September", "10": "Oktober", "11": "November", "12": "Desember", "01": "Januari", "02": "Februari", "03": "Maret", "04": "April", "05": "Mei", "06": "Juni" };
+
+    const infoBln = document.getElementById("tb-info-bulan");
+    const infoJnj = document.getElementById("tb-info-jenjang");
+    const infoSts = document.getElementById("tb-info-status");
+    const infoCnt = document.getElementById("tb-info-count");
+
+    if (infoBln) infoBln.innerText = `${monthNames[currM] || currM} ${currY}`;
+    if (infoJnj) infoJnj.innerText = jenjang.toUpperCase();
+
+    const locked = isMonthLocked(currM, currY, jenjang);
+    if (infoSts) {
+        if (locked) {
+            infoSts.innerText = "🔒 TERKUNCI / SUDAH TUTUP BUKU";
+            infoSts.className = "font-bold text-rose-600";
+        } else {
+            infoSts.innerText = "🔓 TERBUKA (MASIH BISA INPUT)";
+            infoSts.className = "font-bold text-emerald-600";
+        }
+    }
+
+    // Calculate monthly totals
+    const currentData = (window.appData && window.appData[jenjang]) || { transaksi: [] };
+    const trxThisMonth = (currentData.transaksi || []).filter(t => {
+        const m = t.tanggal ? t.tanggal.split("-")[1] : "";
+        return m === currM;
+    });
+
+    if (infoCnt) infoCnt.innerText = `${trxThisMonth.length} Transaksi`;
+
+    let totalMasuk = 0;
+    let totalKeluar = 0;
+    trxThisMonth.forEach(t => {
+        if (t.tipe === "BKM" || t.tipe === "BKT") totalMasuk += t.nominal;
+        else if (t.tipe === "OPB" || t.tipe === "OPT") totalKeluar += t.nominal;
+    });
+
+    const netto = totalMasuk - totalKeluar;
+    
+    // Calculate running cash position
+    let bSaldo = currentData.saldoAwalBendahara || 0;
+    let tSaldo = currentData.saldoAwalTaktis || 0;
+    (currentData.transaksi || []).forEach(t => {
+        if (t.tipe === "BKM") bSaldo += t.nominal;
+        else if (t.tipe === "OPB") bSaldo -= t.nominal;
+        else if (t.tipe === "BKT") tSaldo += t.nominal;
+        else if (t.tipe === "OPT") tSaldo -= t.nominal;
+    });
+
+    if (document.getElementById("tb-val-masuk")) document.getElementById("tb-val-masuk").innerText = formatRupiah(totalMasuk);
+    if (document.getElementById("tb-val-keluar")) document.getElementById("tb-val-keluar").innerText = formatRupiah(totalKeluar);
+    if (document.getElementById("tb-val-netto")) {
+        const el = document.getElementById("tb-val-netto");
+        el.innerText = `${netto >= 0 ? '+' : ''}${formatRupiah(netto)}`;
+        el.className = netto >= 0 ? "font-bold text-emerald-700" : "font-bold text-rose-700";
+    }
+    if (document.getElementById("tb-val-saldo-akhir")) {
+        document.getElementById("tb-val-saldo-akhir").innerText = formatRupiah(bSaldo + tSaldo);
+    }
+
+    const btnToggle = document.getElementById("btn-toggle-kunci-bulan");
+    if (btnToggle) {
+        if (locked) {
+            btnToggle.innerText = "🔓 Buka Kunci Periode Bulan Ini";
+            btnToggle.className = "px-4 py-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-lg shadow text-xs";
+        } else {
+            btnToggle.innerText = "🔒 Kunci & Sahkan Tutup Buku";
+            btnToggle.className = "px-4 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg shadow text-xs";
+        }
+    }
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeModalTutupBuku() {
+    const modal = document.getElementById("modal-tutup-buku");
+    if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+}
+
+function toggleKunciBulan() {
+    const currM = (window.appData && window.appData.selectedMonth) || "07";
+    const currY = (window.appData && window.appData.selectedYear) || "2026";
+    const jenjang = window.currentJenjang || "putra";
+    const key = getMonthLockKey(currM, currY, jenjang);
+
+    if (!window.appData.closedMonths) window.appData.closedMonths = {};
+
+    const currentlyLocked = !!window.appData.closedMonths[key];
+    const role = window.currentUser ? window.currentUser.role : '';
+
+    if (currentlyLocked) {
+        if (role !== 'superadmin' && role !== 'yayasan') {
+            alert("Hanya Super Administrator atau Yayasan yang memiliki hak akses membuka kunci periode yang telah ditutup buku!");
+            return;
+        }
+        if (confirm(`Buka kembali kunci pembukuan periode bulan ${currM}/${currY}? Tindakan ini memungkinkan penambahan atau perubahan mutasi kembali.`)) {
+            delete window.appData.closedMonths[key];
+            logAudit(`Membuka kunci pembukuan periode bulan ${currM}/${currY} unit ${jenjang.toUpperCase()}`);
+            saveStorage();
+            closeModalTutupBuku();
+            renderAll();
+            alert(`Periode ${currM}/${currY} berhasil dibuka kuncinya.`);
+        }
+    } else {
+        if (confirm(`Kunci dan tutup buku pembukuan periode bulan ${currM}/${currY} unit ${jenjang.toUpperCase()}?\n\nSetelah ditutup, mutasi transaksi pada bulan ini akan diamankan dari pengeditan atau penghapusan demi integritas laporan audit.`)) {
+            window.appData.closedMonths[key] = {
+                closedAt: new Date().toISOString(),
+                closedBy: window.currentUser ? window.currentUser.name : 'Super Administrator',
+                role: window.currentUser ? window.currentUser.role : 'superadmin'
+            };
+            logAudit(`Menutup buku & mengunci periode bulan ${currM}/${currY} unit ${jenjang.toUpperCase()}`);
+            saveStorage();
+            closeModalTutupBuku();
+            renderAll();
+            alert(`Alhamdulillah! Pembukuan periode bulan ${currM}/${currY} resmi ditutup dan dikunci.`);
+        }
+    }
+}
+
+function cetakBeritaAcaraKas() {
+    const currM = (window.appData && window.appData.selectedMonth) || "07";
+    const currY = (window.appData && window.appData.selectedYear) || "2026";
+    const jenjang = (window.currentJenjang || "putra").toUpperCase();
+    const monthNames = { "07": "Juli", "08": "Agustus", "09": "September", "10": "Oktober", "11": "November", "12": "Desember", "01": "Januari", "02": "Februari", "03": "Maret", "04": "April", "05": "Mei", "06": "Juni" };
+    const namaBulan = monthNames[currM] || currM;
+
+    const idnt = (window.appData && window.appData.identitas) || {
+        namaLembaga: "MA'HAD IMAM SYAFI'I SERANG",
+        alamatLembaga: "Jl. Raya Serang - Pandeglang Km. 8, Baros, Serang, Banten",
+        pimpinanLembaga: "K.H. Muhammad Ridwan, Lc., M.A.",
+        bendaharaLembaga: "Ustadz Salman Al-Farisi, S.E."
+    };
+
+    const currentData = (window.appData && window.appData[window.currentJenjang || "putra"]) || {};
+    let bkm = 0, opb = 0, bkt = 0, opt = 0;
+    (currentData.transaksi || []).forEach(t => {
+        const m = t.tanggal ? t.tanggal.split("-")[1] : "";
+        if (m === currM) {
+            if (t.tipe === "BKM") bkm += t.nominal;
+            else if (t.tipe === "OPB") opb += t.nominal;
+            else if (t.tipe === "BKT") bkt += t.nominal;
+            else if (t.tipe === "OPT") opt += t.nominal;
+        }
+    });
+
+    const saldoAwalBulanB = currentData.saldoAwalBendahara || 0;
+    const saldoAwalBulanT = currentData.saldoAwalTaktis || 0;
+    const saldoAkhirB = saldoAwalBulanB + bkm - opb;
+    const saldoAkhirT = saldoAwalBulanT + bkt - opt;
+    const totalLikuiditas = saldoAkhirB + saldoAkhirT;
+
+    const win = window.open("", "_blank");
+    win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Berita Acara Rekonsiliasi Kas - ${namaBulan} ${currY}</title>
+            <style>
+                body { font-family: 'Segoe UI', Arial, sans-serif; padding: 35px; color: #1e293b; background: white; line-height: 1.5; }
+                .kop { text-align: center; border-bottom: 3px double #065f46; padding-bottom: 12px; margin-bottom: 20px; }
+                .kop-inst { font-size: 19px; font-weight: bold; color: #065f46; text-transform: uppercase; }
+                .kop-sub { font-size: 12px; color: #475569; }
+                .doc-title { text-align: center; margin: 20px 0; font-size: 15px; font-weight: bold; text-decoration: underline; text-transform: uppercase; color: #065f46; }
+                .doc-no { text-align: center; font-size: 11px; color: #64748b; margin-top: -15px; margin-bottom: 25px; }
+                table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 15px 0; }
+                th, td { border: 1px solid #cbd5e1; padding: 8px 10px; }
+                th { background-color: #f1f5f9; font-weight: bold; }
+                .text-right { text-align: right; }
+                .text-center { text-align: center; }
+                .total-row { background-color: #ecfdf5; font-weight: bold; color: #065f46; }
+                .statement { font-size: 12px; margin: 20px 0; text-align: justify; }
+                .sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 45px; text-align: center; font-size: 11px; }
+                .sig-box { min-height: 80px; }
+            </style>
+        </head>
+        <body>
+            <div class="kop">
+                <div class="kop-inst">${idnt.namaLembaga}</div>
+                <div class="kop-sub">${idnt.alamatLembaga} | Unit Operasional: ${jenjang}</div>
+            </div>
+
+            <div class="doc-title">BERITA ACARA REKONSILIASI KAS & PENUTUPAN BUKU BULANAN</div>
+            <div class="doc-no">Nomor: BA-KAS/${currY}/${currM}/MIAS-${jenjang}</div>
+
+            <div class="statement">
+                Pada hari ini, sehubungan dengan penutupan pembukuan periode bulan <b>${namaBulan} ${currY}</b> untuk unit operasional <b>${jenjang}</b>, telah dilaksanakan pemeriksaan, perhitungan fisik kas (cash opname), dan rekonsiliasi catatan buku kas operasional dengan hasil sebagai berikut:
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th width="5%" class="text-center">No</th>
+                        <th width="35%">Komponen Rekening Kas</th>
+                        <th width="20%" class="text-right">Saldo Awal Buku (Rp)</th>
+                        <th width="20%" class="text-right">Penerimaan Netto (Rp)</th>
+                        <th width="20%" class="text-right">Pengeluaran Netto (Rp)</th>
+                        <th width="20%" class="text-right">Saldo Akhir Berjalan (Rp)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-center">1</td>
+                        <td><b>Buku Kas Bendahara (BKM / OPB)</b></td>
+                        <td class="text-right">${formatRupiah(saldoAwalBulanB)}</td>
+                        <td class="text-right">${formatRupiah(bkm)}</td>
+                        <td class="text-right">${formatRupiah(opb)}</td>
+                        <td class="text-right font-bold text-emerald-800">${formatRupiah(saldoAkhirB)}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-center">2</td>
+                        <td><b>Buku Kas Taktis Kepsek (BKT / OPT)</b></td>
+                        <td class="text-right">${formatRupiah(saldoAwalBulanT)}</td>
+                        <td class="text-right">${formatRupiah(bkt)}</td>
+                        <td class="text-right">${formatRupiah(opt)}</td>
+                        <td class="text-right font-bold text-emerald-800">${formatRupiah(saldoAkhirT)}</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="2" class="text-right">TOTAL LIKUIDITAS GABUNGAN:</td>
+                        <td class="text-right">${formatRupiah(saldoAwalBulanB + saldoAwalBulanT)}</td>
+                        <td class="text-right">${formatRupiah(bkm + bkt)}</td>
+                        <td class="text-right">${formatRupiah(opb + opt)}</td>
+                        <td class="text-right font-bold">${formatRupiah(totalLikuiditas)}</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="statement">
+                Demikian Berita Acara Rekonsiliasi Kas ini dibuat dengan sebenarnya dalam kondisi tertib dan dapat dipertanggungjawabkan untuk dipergunakan sebagai lampiran resmi Laporan Keuangan Bulanan Lembaga.
+            </div>
+
+            <div class="sig-grid">
+                <div>
+                    Dibuat Oleh,<br>
+                    <b>Bendahara Lembaga</b><br>
+                    <div class="sig-box"></div>
+                    <b>( ${idnt.bendaharaLembaga || 'Ustadz Bendahara'} )</b><br>
+                    NIY: ${document.getElementById('cfg-niy-bendahara')?.value || '2026.01.002'}
+                </div>
+                <div>
+                    Diverifikasi Oleh,<br>
+                    <b>Kepala Sekolah</b><br>
+                    <div class="sig-box"></div>
+                    <b>( ${idnt.pimpinanLembaga || 'Kepala Sekolah'} )</b><br>
+                    NIY: ${document.getElementById('cfg-niy-kepsek')?.value || '2026.01.001'}
+                </div>
+                <div>
+                    Disetujui & Disahkan,<br>
+                    <b>Pimpinan / Ketua Yayasan</b><br>
+                    <div class="sig-box"></div>
+                    <b>( Pembina Yayasan )</b><br>
+                    Dewan Pembina Ma'had
+                </div>
+            </div>
+
+            <script>window.onload = function() { window.print(); }<' + '/script>
+        </body>
+        </html>
+    `);
+    win.document.close();
+}
+
+// --- 4. TRANSISI & ROLL-OVER KE TAHUN AJARAN BARU ---
+function openModalRolloverTA() {
+    const modal = document.getElementById("modal-rollover-ta");
+    if (!modal) return;
+
+    const jenjang = window.currentJenjang || "putra";
+    const currentData = (window.appData && window.appData[jenjang]) || {};
+    const activeTA = (window.appData && window.appData.activeTA) || "2026/2027";
+
+    document.getElementById("ro-ta-aktif").innerText = `TA ${activeTA}`;
+
+    let bSaldo = currentData.saldoAwalBendahara || 0;
+    let tSaldo = currentData.saldoAwalTaktis || 0;
+    (currentData.transaksi || []).forEach(t => {
+        if (t.tipe === "BKM") bSaldo += t.nominal;
+        else if (t.tipe === "OPB") bSaldo -= t.nominal;
+        else if (t.tipe === "BKT") tSaldo += t.nominal;
+        else if (t.tipe === "OPT") tSaldo -= t.nominal;
+    });
+
+    document.getElementById("ro-saldo-bendahara").innerText = formatRupiah(bSaldo);
+    document.getElementById("ro-saldo-taktis").innerText = formatRupiah(tSaldo);
+    document.getElementById("ro-saldo-total").innerText = formatRupiah(bSaldo + tSaldo);
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeModalRolloverTA() {
+    const modal = document.getElementById("modal-rollover-ta");
+    if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+}
+
+function eksekusiRolloverTA(e) {
+    if (e) e.preventDefault();
+
+    const targetTA = document.getElementById("ro-target-ta").value;
+    const optRolloverSaldo = document.getElementById("ro-opt-rollover-saldo").checked;
+    const optNaikKelas = document.getElementById("ro-opt-naik-kelas").checked;
+
+    const role = window.currentUser ? window.currentUser.role : '';
+    if (role !== 'superadmin' && role !== 'yayasan') {
+        alert("Hanya Super Administrator atau Yayasan yang berhak mengeksekusi transisi Tahun Ajaran Baru.");
+        return;
+    }
+
+    if (!confirm(`KONFIRMASI TRANSISI TAHUN AJARAN BARU:\n\nAnda akan beralih ke ${targetTA}.\n• Saldo akhir akan digulirkan menjadi Saldo Awal per 1 Juli di TA baru.\n• Kenaikan kelas santri akan diproses secara massal.\n\nLanjutkan?`)) {
+        return;
+    }
+
+    const jenjang = window.currentJenjang || "putra";
+    const currentData = window.appData[jenjang];
+
+    // Calculate closing balance
+    let bSaldo = currentData.saldoAwalBendahara || 0;
+    let tSaldo = currentData.saldoAwalTaktis || 0;
+    (currentData.transaksi || []).forEach(t => {
+        if (t.tipe === "BKM") bSaldo += t.nominal;
+        else if (t.tipe === "OPB") bSaldo -= t.nominal;
+        else if (t.tipe === "BKT") tSaldo += t.nominal;
+        else if (t.tipe === "OPT") tSaldo -= t.nominal;
+    });
+
+    // Save history archive
+    if (!window.appData.taArchive) window.appData.taArchive = {};
+    window.appData.taArchive[window.appData.activeTA || "2026/2027"] = {
+        archivedAt: new Date().toISOString(),
+        saldoAkhirBendahara: bSaldo,
+        saldoAkhirTaktis: tSaldo,
+        transaksiCount: (currentData.transaksi || []).length
+    };
+
+    // Update active TA
+    window.appData.activeTA = targetTA;
+    const newYearStart = targetTA.split("/")[0];
+    window.appData.selectedYear = newYearStart;
+    window.appData.selectedMonth = "07";
+
+    // Rollover balances to new starting balance
+    if (optRolloverSaldo) {
+        ['putra', 'putri'].forEach(j => {
+            if (window.appData[j]) {
+                window.appData[j].saldoAwalBendahara = bSaldo;
+                window.appData[j].saldoAwalTaktis = tSaldo;
+                window.appData[j].tanggalSaldoAwal = `${newYearStart}-07-01`;
+            }
+        });
+    }
+
+    // Process grade promotion if enabled
+    if (optNaikKelas) {
+        eksekusiNaikKelasMassal(true);
+    }
+
+    logAudit(`Transisi Tahun Ajaran Baru ke ${targetTA} (Rollover Saldo Kas Bendahara: ${formatRupiah(bSaldo)}, Taktis: ${formatRupiah(tSaldo)})`);
+    saveStorage();
+    closeModalRolloverTA();
+    renderAll();
+
+    alert(`Alhamdulillah! Transisi Tahun Ajaran ${targetTA} berhasil diselesaikan. Saldo kas berjalan telah digulirkan secara otomatis.`);
+}
+
+// --- 5. MANAJEMEN SANTRI TERPADU & KENAIKAN KELAS ---
+function openModalSantri(isEdit = false, santriId = null) {
+    const modal = document.getElementById("modal-santri");
+    if (!modal) return;
+
+    const title = document.getElementById("modal-santri-title");
+    const editIdEl = document.getElementById("santri-edit-id");
+    const nisEl = document.getElementById("santri-input-nis");
+    const kelasEl = document.getElementById("santri-input-kelas");
+    const namaEl = document.getElementById("santri-input-nama");
+    const sppEl = document.getElementById("santri-input-spp");
+    const waliEl = document.getElementById("santri-input-wali");
+    const kontakEl = document.getElementById("santri-input-kontak");
+
+    if (isEdit && santriId) {
+        title.innerText = "Edit Data Santri";
+        editIdEl.value = santriId;
+
+        const jenjang = window.currentJenjang || "putra";
+        const sppData = (window.appData[jenjang] && window.appData[jenjang].spp) || { santri: [] };
+        const s = (sppData.santri || []).find(item => item.id === santriId);
+
+        if (s) {
+            nisEl.value = s.nis || "";
+            kelasEl.value = s.kelas || "";
+            namaEl.value = s.nama || "";
+            sppEl.value = s.nominalSPP || 1500000;
+            waliEl.value = s.wali || "";
+            kontakEl.value = s.kontak || "";
+        }
+    } else {
+        title.innerText = "Tambah Data Santri Baru";
+        editIdEl.value = "";
+        nisEl.value = "";
+        kelasEl.value = "";
+        namaEl.value = "";
+        sppEl.value = "1500000";
+        waliEl.value = "";
+        kontakEl.value = "";
+    }
+
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+}
+
+function closeModalSantri() {
+    const modal = document.getElementById("modal-santri");
+    if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+}
+
+function saveSantriBaru(e) {
+    if (e) e.preventDefault();
+
+    const editId = document.getElementById("santri-edit-id").value;
+    const nis = document.getElementById("santri-input-nis").value.trim();
+    const kelas = document.getElementById("santri-input-kelas").value.trim();
+    const nama = document.getElementById("santri-input-nama").value.trim();
+    const nominalSPP = parseFloat(document.getElementById("santri-input-spp").value) || 1500000;
+    const wali = document.getElementById("santri-input-wali").value.trim();
+    const kontak = document.getElementById("santri-input-kontak").value.trim();
+
+    if (!nis || !nama || !kelas) {
+        alert("Lengkapi NIS, Nama Santri, dan Kelas dengan benar!");
+        return;
+    }
+
+    const jenjang = window.currentJenjang || "putra";
+    if (!window.appData[jenjang].spp) window.appData[jenjang].spp = { santri: [], pembayaran: [] };
+    if (!window.appData[jenjang].tabungan) window.appData[jenjang].tabungan = { santri: [], mutasi: [] };
+
+    const santriObj = {
+        id: editId || ("s-" + (jenjang === "putra" ? "pa-" : "pi-") + Date.now().toString().slice(-6)),
+        nis,
+        kelas,
+        nama,
+        nominalSPP,
+        wali,
+        kontak
+    };
+
+    const sppList = window.appData[jenjang].spp.santri;
+    const tabList = window.appData[jenjang].tabungan.santri;
+
+    if (editId) {
+        const idx1 = sppList.findIndex(s => s.id === editId);
+        if (idx1 !== -1) sppList[idx1] = santriObj;
+
+        const idx2 = tabList.findIndex(s => s.id === editId);
+        if (idx2 !== -1) tabList[idx2] = santriObj;
+
+        logAudit(`Mengubah data santri [${nis}] ${nama} (${kelas})`);
+    } else {
+        sppList.push(santriObj);
+        tabList.push(santriObj);
+        window.appData[jenjang].jumlahSantri = sppList.length;
+        logAudit(`Mendaftarkan santri baru [${nis}] ${nama} (${kelas}) unit ${jenjang.toUpperCase()}`);
+    }
+
+    saveStorage();
+    closeModalSantri();
+    renderSPP();
+    renderTabungan();
+    alert(`Data santri ${nama} berhasil disimpan.`);
+}
+
+function deleteSantri(santriId) {
+    const jenjang = window.currentJenjang || "putra";
+    const sppList = (window.appData[jenjang] && window.appData[jenjang].spp && window.appData[jenjang].spp.santri) || [];
+    const santri = sppList.find(s => s.id === santriId);
+    if (!santri) return;
+
+    if (!confirm(`Hapus data santri [${santri.nis}] "${santri.nama}" dari sistem?\nPerhatian: Catatan historis mutasi tabungan dan pembayaran SPP tetap tersimpan di database.`)) {
+        return;
+    }
+
+    window.appData[jenjang].spp.santri = sppList.filter(s => s.id !== santriId);
+    if (window.appData[jenjang].tabungan && window.appData[jenjang].tabungan.santri) {
+        window.appData[jenjang].tabungan.santri = window.appData[jenjang].tabungan.santri.filter(s => s.id !== santriId);
+    }
+    window.appData[jenjang].jumlahSantri = window.appData[jenjang].spp.santri.length;
+
+    logAudit(`Menghapus data santri [${santri.nis}] ${santri.nama}`);
+    saveStorage();
+    renderSPP();
+    renderTabungan();
+}
+
+function openModalNaikKelas() {
+    const modal = document.getElementById("modal-naik-kelas");
+    if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    }
+}
+
+function closeModalNaikKelas() {
+    const modal = document.getElementById("modal-naik-kelas");
+    if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }
+}
+
+function eksekusiNaikKelasMassal(silent = false) {
+    const jenjang = window.currentJenjang || "putra";
+    const sppList = (window.appData[jenjang] && window.appData[jenjang].spp && window.appData[jenjang].spp.santri) || [];
+    const tabList = (window.appData[jenjang] && window.appData[jenjang].tabungan && window.appData[jenjang].tabungan.santri) || [];
+
+    let countNaik = 0;
+    let countLulus = 0;
+
+    const processStudent = s => {
+        const kStr = (s.kelas || '').toUpperCase();
+        if (kStr.startsWith('7') || kStr.includes('VII')) {
+            s.kelas = s.kelas.replace(/7|VII/i, '8');
+            countNaik++;
+        } else if (kStr.startsWith('8') || kStr.includes('VIII')) {
+            s.kelas = s.kelas.replace(/8|VIII/i, '9');
+            countNaik++;
+        } else if (kStr.startsWith('9') || kStr.includes('IX')) {
+            s.kelas = 'Alumni / Lulus';
+            countLulus++;
+        }
+    };
+
+    sppList.forEach(processStudent);
+    tabList.forEach(processStudent);
+
+    logAudit(`Memproses kenaikan kelas massal (${countNaik} santri naik kelas, ${countLulus} santri lulus)`);
+    saveStorage();
+    closeModalNaikKelas();
+    renderSPP();
+    renderTabungan();
+
+    if (!silent) {
+        alert(`Kenaikan kelas massal berhasil diproses!\n• ${countNaik} Santri berhasil naik ke tingkat berikutnya.\n• ${countLulus} Santri tingkat akhir berstatus Alumni / Lulus.`);
+    }
+}
+
+// Global Exports
+window.logAudit = logAudit;
+window.renderAuditLog = renderAuditLog;
+window.initCleanAppData = initCleanAppData;
+window.resetDataKeAwalBersih = resetDataKeAwalBersih;
+window.muatDataSimulasiDemo = muatDataSimulasiDemo;
+window.isMonthLocked = isMonthLocked;
+window.openModalTutupBuku = openModalTutupBuku;
+window.closeModalTutupBuku = closeModalTutupBuku;
+window.toggleKunciBulan = toggleKunciBulan;
+window.cetakBeritaAcaraKas = cetakBeritaAcaraKas;
+window.openModalRolloverTA = openModalRolloverTA;
+window.closeModalRolloverTA = closeModalRolloverTA;
+window.eksekusiRolloverTA = eksekusiRolloverTA;
+window.openModalSantri = openModalSantri;
+window.closeModalSantri = closeModalSantri;
+window.saveSantriBaru = saveSantriBaru;
+window.deleteSantri = deleteSantri;
+window.openModalNaikKelas = openModalNaikKelas;
+window.closeModalNaikKelas = closeModalNaikKelas;
+window.eksekusiNaikKelasMassal = eksekusiNaikKelasMassal;
 
 </script>
 
