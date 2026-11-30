@@ -118,6 +118,9 @@
                 <button onclick="navTo('bukti-transaksi')" id="nav-bukti-transaksi" class="w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-emerald-200 hover:bg-emerald-900 transition"><span>🧾</span> Bukti Transaksi</button>
 
                 <div class="px-3 pt-3 pb-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">Sistem</div>
+                <button onclick="refreshAplikasi(true)" class="w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-amber-300 hover:bg-emerald-900 transition font-bold text-xs border border-emerald-800/60 mt-1">
+                    <span>🔄</span> <span>Segarkan / Refresh</span>
+                </button>
                 <button onclick="navTo('pengaturan')" id="nav-pengaturan" class="w-full text-left px-3 py-2 rounded-lg flex items-center gap-2.5 text-emerald-200 hover:bg-emerald-900 transition"><span>⚙️</span> Pengaturan & Backup</button>
             </nav>
         </div>
@@ -167,11 +170,14 @@
 
                 <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-start lg:justify-end">
                     <div class="flex items-center gap-2 bg-emerald-900/90 border border-emerald-700/80 px-3 py-1.5 rounded-xl shadow-inner">
-                        <label for="input-santri" class="text-xs font-semibold text-emerald-200">Santri:</label>
+                        <label id="label-santri-jenjang" for="input-santri" class="text-xs font-semibold text-emerald-200">Santri Putra:</label>
                         <input type="number" id="input-santri" min="1" onchange="updateJumlahSantri(this.value)" class="w-16 px-2 py-0.5 text-xs font-extrabold text-center border border-emerald-600 rounded-md bg-emerald-950 text-white focus:outline-none focus:ring-1 focus:ring-amber-400">
                         <span class="text-[11px] text-emerald-300">Siswa</span>
                     </div>
 
+                    <button onclick="refreshAplikasi(true)" title="Segarkan Data & Tampilan Aplikasi (Refresh)" class="bg-emerald-800 hover:bg-emerald-700 text-emerald-100 hover:text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-600/70 shadow transition">
+                        <span class="text-sm">🔄</span> <span>Refresh</span>
+                    </button>
                     <button onclick="openModalSaldoAwal()" id="btn-top-saldo-awal" class="bg-emerald-800 hover:bg-emerald-700 text-emerald-100 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-emerald-600/70 shadow transition">
                         <span>⚙️</span> <span>Saldo Awal</span>
                     </button>
@@ -560,7 +566,11 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                            <button id="rab-btn-putra" onclick="switchJenjang('putra')" class="px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition">MMTQ PUTRA</button>
+                            <button id="rab-btn-putri" onclick="switchJenjang('putri')" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">MMTQ PUTRI</button>
+                        </div>
                         <label class="text-xs font-semibold text-slate-700">Filter Tahun Ajaran (RAB):</label>
                         <select id="filter-rab-tahun" onchange="changeRABYear()" class="border rounded-lg p-2 text-xs bg-slate-50 font-bold text-emerald-800">
                             <option value="2026/2027">TA 2026/2027 (Tahun Berjalan)</option>
@@ -580,7 +590,7 @@
                         <h3 class="font-bold text-slate-800 text-sm">Matriks Rencana Anggaran Biaya (RAB) Periode: <span id="label-rab-tahun" class="text-emerald-700">TA 2026/2027</span></h3>
                         <p class="text-xs text-slate-500">4 Komponen pengeluaran terencana selama 1 tahun</p>
                     </div>
-                    <span class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold border border-amber-300">Target Anggaran</span>
+                    <div class="flex items-center gap-2"><span id="rab-jenjang-badge" class="text-xs bg-emerald-800 text-emerald-100 px-3 py-1 rounded-full font-bold border border-emerald-600">MMTQ PUTRA (Terpisah)</span> <span class="text-xs bg-amber-100 text-amber-800 px-3 py-1 rounded-full font-bold border border-amber-300">Target Anggaran</span></div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
@@ -597,11 +607,22 @@
                             </tr>
                         </thead>
                         <tbody id="table-rab-tahunan-body"></tbody>
+                        <tfoot>
+                            <tr class="bg-emerald-950 text-white font-bold border-t-2 border-emerald-700 text-xs">
+                                <td colspan="2" class="p-2.5 text-center uppercase tracking-wide">Total Target 1 Tahun (4 Komponen)</td>
+                                <td class="p-2.5 text-right font-mono text-emerald-200" id="rab-foot-atk">Rp 0</td>
+                                <td class="p-2.5 text-right font-mono text-emerald-200" id="rab-foot-taktis">Rp 0</td>
+                                <td class="p-2.5 text-right font-mono text-emerald-200" id="rab-foot-konsumsi">Rp 0</td>
+                                <td class="p-2.5 text-right font-mono text-emerald-200" id="rab-foot-kebersihan">Rp 0</td>
+                                <td class="p-2.5 text-right font-mono font-extrabold text-amber-300 bg-emerald-900" id="rab-foot-total">Rp 0</td>
+                                <td class="p-2.5 text-center no-print col-rab-action text-[10px] text-emerald-300">12 Bulan</td>
+                            </tr>
+                        </tfoot>
                     </table>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-500 uppercase">Target ATK (1 Tahun)</p>
                     <h4 class="text-base font-bold text-slate-800 mt-1" id="rab-total-atk">Rp 0</h4>
@@ -617,6 +638,11 @@
                 <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
                     <p class="text-xs font-semibold text-slate-500 uppercase">Target Kebersihan (1 Tahun)</p>
                     <h4 class="text-base font-bold text-slate-800 mt-1" id="rab-total-kebersihan">Rp 0</h4>
+                </div>
+                <div class="bg-gradient-to-br from-emerald-900 to-emerald-950 p-4 rounded-xl border border-emerald-700 shadow-md text-white">
+                    <p class="text-xs font-bold text-amber-300 uppercase">Total Target RAB (1 Tahun)</p>
+                    <h4 class="text-lg font-extrabold text-white mt-1 font-mono" id="rab-grand-total">Rp 0</h4>
+                    <p class="text-[10px] text-emerald-200 mt-0.5">Gabungan 4 Komponen (12 Bulan)</p>
                 </div>
             </div>
         </section>
@@ -1618,7 +1644,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal Jumlah (Rp)</label>
-                    <input type="number" id="form-nominal" required min="1" placeholder="Contoh: 500000" class="w-full border rounded-lg p-2 text-xs focus:outline-none focus:border-emerald-600">
+                    <input type="text" inputmode="numeric" id="form-nominal" required placeholder="Contoh: 500.000" oninput="formatInputWithDots(this)" class="w-full border rounded-lg p-2 text-xs font-mono font-bold text-slate-900 bg-white focus:outline-none focus:border-emerald-600">
                 </div>
 
                 <div class="flex justify-end gap-2 border-t pt-3">
@@ -1641,14 +1667,23 @@
             </div>
 
             <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 flex flex-wrap items-center gap-3">
-                <label class="font-bold text-xs text-slate-700">Pilih Tahun Ajaran (TA) Yang Dimasukan / Diedit:</label>
-                <select id="modal-rab-select-year" onchange="loadTargetRABInputsByYear(this.value)" class="border rounded p-1.5 text-xs font-bold text-emerald-800 bg-white">
-                    <option value="2026/2027">TA 2026/2027 (Tahun Berjalan)</option>
-                    <option value="2027/2028">TA 2027/2028 (Usulan Tahun Depan)</option>
-                    <option value="2025/2026">TA 2025/2026 (Tahun Lalu)</option>
-                    <option value="2028/2029">TA 2028/2029</option>
-                </select>
-                <span class="text-[11px] text-slate-500 italic">Data otomatis termuat saat tahun ajaran diganti</span>
+                <div class="flex items-center gap-2">
+                    <label class="font-bold text-xs text-slate-700">Jenjang (Terpisah):</label>
+                    <select id="modal-rab-select-jenjang" onchange="loadTargetRABInputsByYear(document.getElementById('modal-rab-select-year').value, this.value)" class="border rounded p-1.5 text-xs font-bold text-amber-800 bg-amber-50 border-amber-300">
+                        <option value="putra">MMTQ PUTRA</option>
+                        <option value="putri">MMTQ PUTRI</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="font-bold text-xs text-slate-700">Tahun Ajaran (TA):</label>
+                    <select id="modal-rab-select-year" onchange="loadTargetRABInputsByYear(this.value, document.getElementById('modal-rab-select-jenjang').value)" class="border rounded p-1.5 text-xs font-bold text-emerald-800 bg-white">
+                        <option value="2026/2027">TA 2026/2027 (Tahun Berjalan)</option>
+                        <option value="2027/2028">TA 2027/2028 (Usulan Tahun Depan)</option>
+                        <option value="2025/2026">TA 2025/2026 (Tahun Lalu)</option>
+                        <option value="2028/2029">TA 2028/2029</option>
+                    </select>
+                </div>
+                <span class="text-[11px] text-slate-500 italic">Data PUTRA & PUTRI tersimpan terpisah dan termuat otomatis</span>
             </div>
 
             <form id="form-input-rab" onsubmit="saveTargetRAB(event)" class="space-y-4 text-xs">
@@ -1664,7 +1699,24 @@
                             </tr>
                         </thead>
                         <tbody id="modal-rab-inputs-body"></tbody>
+                        <tfoot>
+                            <tr class="bg-emerald-950 text-white font-bold border-t-2 border-emerald-700 text-xs">
+                                <td class="p-2 uppercase">Total / Komponen (1 Thn)</td>
+                                <td class="p-2 text-right font-mono text-emerald-200" id="modal-rab-total-atk">Rp 0</td>
+                                <td class="p-2 text-right font-mono text-emerald-200" id="modal-rab-total-taktis">Rp 0</td>
+                                <td class="p-2 text-right font-mono text-emerald-200" id="modal-rab-total-konsumsi">Rp 0</td>
+                                <td class="p-2 text-right font-mono text-emerald-200" id="modal-rab-total-kebersihan">Rp 0</td>
+                            </tr>
+                        </tfoot>
                     </table>
+                </div>
+
+                <div class="bg-gradient-to-r from-emerald-900 to-emerald-950 text-white p-3.5 rounded-xl border border-emerald-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 shadow-sm">
+                    <div>
+                        <p class="text-xs font-bold text-amber-300 uppercase">Total Target Keseluruhan RAB (1 Tahun)</p>
+                        <p class="text-[11px] text-emerald-200">Akumulasi 12 bulan untuk 4 komponen (ATK + Taktis + Konsumsi + Kebersihan)</p>
+                    </div>
+                    <div class="text-lg font-extrabold font-mono text-white" id="modal-rab-grand-total">Rp 0</div>
                 </div>
 
                 <div class="flex justify-end gap-2 border-t pt-3">
@@ -2430,6 +2482,142 @@ function formatRupiah(num) {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(num || 0);
 }
 
+function getTxMasuk(t) {
+    if (!t) return 0;
+    if (t.tipe === 'BKM' || t.tipe === 'BKT') {
+        const v = (t.masuk !== undefined && t.masuk !== null) ? t.masuk : t.nominal;
+        return parseFloat(v) || 0;
+    }
+    return 0;
+}
+
+function getTxKeluar(t) {
+    if (!t) return 0;
+    if (t.tipe === 'OPB' || t.tipe === 'OPT') {
+        const v = (t.keluar !== undefined && t.keluar !== null) ? t.keluar : t.nominal;
+        return parseFloat(v) || 0;
+    }
+    return 0;
+}
+
+function getTxKomponen(t) {
+    if (!t) return '-';
+    if (t.komponen) return t.komponen;
+    if (komponenPengeluaran.includes(t.uraian)) return t.uraian;
+    if (t.kategori) return t.kategori;
+    return t.uraian || '-';
+}
+
+function getTxRincian(t) {
+    if (!t) return '-';
+    if (t.rincian) return t.rincian;
+    if ((t.komponen || t.kategori) && t.uraian) return t.uraian;
+    return t.keterangan || '-';
+}
+
+function getSaldoAwalBendahara(data) {
+    if (!data) return 0;
+    const v = (data.saldoAwalBendahara !== undefined && data.saldoAwalBendahara !== null)
+        ? data.saldoAwalBendahara
+        : data.saldoLaluBendahara;
+    return parseFloat(v) || 0;
+}
+
+function getSaldoAwalTaktis(data) {
+    if (!data) return 0;
+    const v = (data.saldoAwalTaktis !== undefined && data.saldoAwalTaktis !== null)
+        ? data.saldoAwalTaktis
+        : data.saldoLaluTaktis;
+    return parseFloat(v) || 0;
+}
+
+function getSantriCount(data, jenjang) {
+    if (data) {
+        if (typeof data.santri === 'number' && !isNaN(data.santri) && data.santri >= 0) return data.santri;
+        if (typeof data.jumlahSantri === 'number' && !isNaN(data.jumlahSantri) && data.jumlahSantri >= 0) return data.jumlahSantri;
+    }
+    return jenjang === 'putri' ? 20 : 65;
+}
+
+function formatNumberDot(val) {
+    if (val === undefined || val === null || val === '') return '';
+    const num = typeof val === 'number' ? val : parseInt(val.toString().replace(/\D/g, ''), 10);
+    if (isNaN(num)) return '';
+    return new Intl.NumberFormat('id-ID').format(num);
+}
+
+function parseNumberDot(val) {
+    if (val === undefined || val === null || val === '') return 0;
+    if (typeof val === 'number') return val;
+    const clean = val.toString().replace(/\D/g, '');
+    return parseInt(clean, 10) || 0;
+}
+
+function formatInputWithDots(el, onUpdateCallback) {
+    if (!el) return;
+    const raw = el.value.replace(/\D/g, '');
+    if (!raw) {
+        el.value = '';
+    } else {
+        el.value = new Intl.NumberFormat('id-ID').format(parseInt(raw, 10));
+    }
+    if (typeof onUpdateCallback === 'function') {
+        onUpdateCallback(el);
+    }
+}
+
+function showFloatingToast(message, type = 'success') {
+    let toast = document.getElementById('floating-toast-notif');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'floating-toast-notif';
+        toast.className = 'fixed top-5 right-5 z-[9999] px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-bold transition-all duration-300 transform translate-y-[-20px] opacity-0 pointer-events-none';
+        document.body.appendChild(toast);
+    }
+    toast.className = `fixed top-5 right-5 z-[9999] px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-bold transition-all duration-300 transform translate-y-0 opacity-100 pointer-events-auto ${type === 'error' ? 'bg-rose-900 text-rose-100 border border-rose-700' : 'bg-emerald-900 text-emerald-100 border border-emerald-600'}`;
+    toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'}</span> <span>${message}</span>`;
+    
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => {
+        toast.className = toast.className.replace('translate-y-0 opacity-100', 'translate-y-[-20px] opacity-0 pointer-events-none');
+    }, 2500);
+}
+
+function refreshAplikasi(showToast = true) {
+    loadStorage();
+    loadJenjangSettingsUI(currentJenjang);
+    
+    const inputSantri = document.getElementById('input-santri');
+    if (inputSantri && db[currentJenjang]) {
+        inputSantri.value = getSantriCount(db[currentJenjang], currentJenjang);
+    }
+    const labelSantri = document.getElementById('label-santri-jenjang');
+    if (labelSantri) {
+        labelSantri.innerText = currentJenjang === 'putra' ? 'Santri Putra:' : 'Santri Putri:';
+    }
+    
+    renderAll();
+    renderRABTahunanTable(db[currentJenjang]);
+    renderSyncedAnalysisTables(db[currentJenjang]);
+    
+    if (activePage === 'tabungan') renderTabungan();
+    else if (activePage === 'baksos') renderBaksos();
+    else if (activePage === 'mou') renderMOU();
+    else if (activePage === 'mbg') renderMBG();
+    else if (activePage === 'spp') renderSPP();
+    else if (activePage === 'bukti-transaksi') renderBuktiTransaksi();
+    else if (activePage === 'arus-kas-gabungan') renderArusKasBulananGabungan();
+    
+    if (showToast) {
+        showFloatingToast(`Data & tampilan ${currentJenjang.toUpperCase()} berhasil disegarkan!`);
+    }
+}
+window.formatNumberDot = formatNumberDot;
+window.parseNumberDot = parseNumberDot;
+window.formatInputWithDots = formatInputWithDots;
+window.showFloatingToast = showFloatingToast;
+window.refreshAplikasi = refreshAplikasi;
+
 function angkaTerbilang(nilai) {
     const bilangan = ["", "Satu", "Dua", "Tiga", "Empat", "Lima", "Enam", "Tujuh", "Delapan", "Sembilan", "Sepuluh", "Sebelas"];
     const n = Math.floor(Math.abs(nilai));
@@ -2664,16 +2852,56 @@ function loadStorage() {
     if (saved) {
         try {
             window.appData = JSON.parse(saved);
+            const legacyMou = Array.isArray(window.appData.mou) ? window.appData.mou : null;
             ['putra', 'putri'].forEach(k => {
                 if (!window.appData[k]) window.appData[k] = { transaksi: [] };
-                if (!window.appData[k].transaksi) window.appData[k].transaksi = [];
-                if (!window.appData[k].tabungan) window.appData[k].tabungan = { santri: [], mutasi: [] };
-                if (!window.appData[k].baksos) window.appData[k].baksos = { donasi: [], penyaluran: [] };
-                if (!window.appData[k].mbg) window.appData[k].mbg = { belanja: [], menu: {} };
-                if (!window.appData[k].spp) window.appData[k].spp = { santri: [], pembayaran: [] };
+                const u = window.appData[k];
+                if (!Array.isArray(u.transaksi)) u.transaksi = [];
+                if (!u.tabungan) u.tabungan = { santri: [], mutasi: [] };
+                if (!Array.isArray(u.tabungan.santri)) u.tabungan.santri = [];
+                if (!Array.isArray(u.tabungan.mutasi)) u.tabungan.mutasi = [];
+                if (!u.baksos) u.baksos = { donasi: [], penyaluran: [] };
+                if (!Array.isArray(u.baksos.donasi)) u.baksos.donasi = [];
+                if (!Array.isArray(u.baksos.penyaluran)) u.baksos.penyaluran = [];
+                if (!u.mbg) u.mbg = { belanja: [], menu: {} };
+                if (!Array.isArray(u.mbg.belanja)) u.mbg.belanja = [];
+                if (!u.mbg.menu || typeof u.mbg.menu !== 'object') u.mbg.menu = {};
+                if (!u.spp) u.spp = { santri: [], pembayaran: [] };
+                if (!Array.isArray(u.spp.santri)) u.spp.santri = [];
+                if (!Array.isArray(u.spp.pembayaran)) u.spp.pembayaran = [];
+                if (!Array.isArray(u.mou)) {
+                    u.mou = (k === 'putra' && legacyMou) ? JSON.parse(JSON.stringify(legacyMou)) : [];
+                }
+                if (!u.rabData) u.rabData = { '2026/2027': {}, '2027/2028': {}, '2025/2026': {}, '2028/2029': {} };
+                ['2025/2026', '2026/2027', '2027/2028', '2028/2029'].forEach(yr => {
+                    if (!u.rabData[yr]) u.rabData[yr] = {};
+                });
+                if (!u.bulanLalu) u.bulanLalu = { 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 };
+                if (!u.tahunLalu) u.tahunLalu = { 'Pemasukan Yayasan': 0, 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 };
+                if (!u.pengesahan) u.pengesahan = {};
+                if (!u.identitas) u.identitas = {};
+
+                const resolvedSantri = (typeof u.santri === 'number' && !isNaN(u.santri))
+                    ? u.santri
+                    : ((typeof u.jumlahSantri === 'number' && !isNaN(u.jumlahSantri)) ? u.jumlahSantri : (k === 'putra' ? 65 : 20));
+                u.santri = resolvedSantri;
+                u.jumlahSantri = resolvedSantri;
+
+                const resolvedB = (u.saldoAwalBendahara !== undefined && u.saldoAwalBendahara !== null)
+                    ? (parseFloat(u.saldoAwalBendahara) || 0)
+                    : (parseFloat(u.saldoLaluBendahara) || 0);
+                const resolvedT = (u.saldoAwalTaktis !== undefined && u.saldoAwalTaktis !== null)
+                    ? (parseFloat(u.saldoAwalTaktis) || 0)
+                    : (parseFloat(u.saldoLaluTaktis) || 0);
+                u.saldoAwalBendahara = resolvedB;
+                u.saldoLaluBendahara = resolvedB;
+                u.saldoAwalTaktis = resolvedT;
+                u.saldoLaluTaktis = resolvedT;
             });
             if (!window.appData.closedMonths) window.appData.closedMonths = {};
             if (!window.appData.auditLog) window.appData.auditLog = [];
+            db = window.appData;
+            window.db = window.appData;
             return;
         } catch (e) {
             console.error('Error parsing stored appData, starting clean', e);
@@ -2685,7 +2913,13 @@ function loadStorage() {
 }
 
 function saveStorage() {
-    localStorage.setItem('mahad_keuangan_v10_revised', JSON.stringify(db));
+    if (window.appData) {
+        db = window.appData;
+        window.db = window.appData;
+        localStorage.setItem('mahad_keuangan_v10_revised', JSON.stringify(window.appData));
+    } else {
+        localStorage.setItem('mahad_keuangan_v10_revised', JSON.stringify(db));
+    }
 }
 
 function uploadLogoLembaga(event) {
@@ -2740,87 +2974,192 @@ function renderLogoDisplay(base64Img) {
     }
 }
 
+function loadJenjangSettingsUI(target) {
+    const jenjang = target || window.currentJenjang || 'putra';
+    const unitData = (window.appData && window.appData[jenjang]) || (db && db[jenjang]) || {};
+    const globalIdnt = (window.appData && window.appData.identitas) || {};
+    const unitIdnt = unitData.identitas || {};
+    const unitSign = unitData.pengesahan || {};
+
+    const n = unitIdnt.namaLembaga || localStorage.getItem('cfg_nama_lembaga_' + jenjang) || localStorage.getItem('cfg_nama_lembaga') || globalIdnt.namaLembaga || "MA'HAD IMAM SYAFI'I SERANG";
+    const a = unitIdnt.alamatLembaga || localStorage.getItem('cfg_alamat_lembaga_' + jenjang) || localStorage.getItem('cfg_alamat_lembaga') || globalIdnt.alamatLembaga || "Alamat Lengkap Lembaga";
+    const k = unitIdnt.nomorKontak || localStorage.getItem('cfg_kontak_lembaga_' + jenjang) || localStorage.getItem('cfg_kontak_lembaga') || globalIdnt.nomorKontak || "-";
+
+    const setElVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const setElTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+
+    setElVal('cfg-nama-lembaga', n);
+    setElVal('cfg-alamat-lembaga', a);
+    setElVal('cfg-kontak-lembaga', k);
+
+    setElTxt('sidebar-nama-lembaga', n);
+    setElTxt('print-header-nama', n);
+    setElTxt('print-header-alamat', a);
+    setElTxt('print-header-kontak', `Telp / WhatsApp: ${k}`);
+    setElTxt('pdf-header-nama', n);
+    setElTxt('pdf-header-alamat', a);
+    setElTxt('pdf-header-kontak', `Telp / WhatsApp: ${k}`);
+    setElTxt('buku-header-nama', n);
+    setElTxt('buku-header-alamat', a);
+    setElTxt('buku-header-kontak', `Telp / WhatsApp: ${k}`);
+    setElTxt('ak-header-nama', n);
+    setElTxt('ak-header-alamat', a);
+    setElTxt('ak-header-kontak', `Telp / WhatsApp: ${k}`);
+
+    const namaKepsek = unitSign.namaKepsek || localStorage.getItem('cfg_nama_kepsek_' + jenjang) || localStorage.getItem('cfg_nama_kepsek') || globalIdnt.pimpinanLembaga || '-';
+    const niyKepsek = unitSign.niyKepsek || localStorage.getItem('cfg_niy_kepsek_' + jenjang) || localStorage.getItem('cfg_niy_kepsek') || '-';
+    const namaBend = unitSign.namaBendahara || localStorage.getItem('cfg_nama_bendahara_' + jenjang) || localStorage.getItem('cfg_nama_bendahara') || globalIdnt.bendaharaLembaga || '-';
+    const niyBend = unitSign.niyBendahara || localStorage.getItem('cfg_niy_bendahara_' + jenjang) || localStorage.getItem('cfg_niy_bendahara') || '-';
+
+    setElVal('cfg-nama-kepsek', namaKepsek === '-' ? '' : namaKepsek);
+    setElVal('cfg-niy-kepsek', niyKepsek === '-' ? '' : niyKepsek);
+    setElVal('cfg-nama-bendahara', namaBend === '-' ? '' : namaBend);
+    setElVal('cfg-niy-bendahara', niyBend === '-' ? '' : niyBend);
+
+    setElTxt('lbl-nama-kepsek', namaKepsek || '-');
+    setElTxt('lbl-niy-kepsek', `NIY. ${niyKepsek || '-'}`);
+    setElTxt('lbl-nama-bendahara', namaBend || '-');
+    setElTxt('lbl-niy-bendahara', `NIY. ${niyBend || '-'}`);
+    setElTxt('lbl-tgl-ttd', new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }));
+    setElTxt('print-tanggal', new Date().toLocaleDateString('id-ID'));
+    setElTxt('buku-tgl-cetak', new Date().toLocaleDateString('id-ID'));
+}
+
 function saveIdentitasLembaga() {
+    const jenjang = window.currentJenjang || 'putra';
     const n = document.getElementById('cfg-nama-lembaga').value.trim();
     const a = document.getElementById('cfg-alamat-lembaga').value.trim();
     const k = document.getElementById('cfg-kontak-lembaga').value.trim();
 
-    localStorage.setItem('cfg_nama_lembaga', n);
-    localStorage.setItem('cfg_alamat_lembaga', a);
-    localStorage.setItem('cfg_kontak_lembaga', k);
+    if (!window.appData[jenjang]) window.appData[jenjang] = {};
+    window.appData[jenjang].identitas = { namaLembaga: n, alamatLembaga: a, nomorKontak: k };
+    localStorage.setItem('cfg_nama_lembaga_' + jenjang, n);
+    localStorage.setItem('cfg_alamat_lembaga_' + jenjang, a);
+    localStorage.setItem('cfg_kontak_lembaga_' + jenjang, k);
+    saveStorage();
+    loadJenjangSettingsUI(jenjang);
 
-    document.getElementById('sidebar-nama-lembaga').innerText = n;
-    document.getElementById('print-header-nama').innerText = n;
-    document.getElementById('print-header-alamat').innerText = a;
-    document.getElementById('print-header-kontak').innerText = `Telp / WhatsApp: ${k}`;
-
-    document.getElementById('pdf-header-nama').innerText = n;
-    document.getElementById('pdf-header-alamat').innerText = a;
-    document.getElementById('pdf-header-kontak').innerText = `Telp / WhatsApp: ${k}`;
-
-    document.getElementById('buku-header-nama').innerText = n;
-    document.getElementById('buku-header-alamat').innerText = a;
-    document.getElementById('buku-header-kontak').innerText = `Telp / WhatsApp: ${k}`;
-    document.getElementById('ak-header-nama').innerText = n;
-    document.getElementById('ak-header-alamat').innerText = a;
-    document.getElementById('ak-header-kontak').innerText = `Telp / WhatsApp: ${k}`;
-
-    alert("Identitas lembaga berhasil disimpan!");
+    alert(`Identitas lembaga unit ${jenjang.toUpperCase()} berhasil disimpan!`);
 }
 
 function savePengaturan() {
-    localStorage.setItem('cfg_nama_kepsek', document.getElementById('cfg-nama-kepsek').value);
-    localStorage.setItem('cfg_niy_kepsek', document.getElementById('cfg-niy-kepsek').value);
-    localStorage.setItem('cfg_nama_bendahara', document.getElementById('cfg-nama-bendahara').value);
-    localStorage.setItem('cfg_niy_bendahara', document.getElementById('cfg-niy-bendahara').value);
-    alert("Pengaturan pengesahan berhasil disimpan!");
-    loadStorage();
+    const jenjang = window.currentJenjang || 'putra';
+    const namaKepsek = document.getElementById('cfg-nama-kepsek').value.trim();
+    const niyKepsek = document.getElementById('cfg-niy-kepsek').value.trim();
+    const namaBendahara = document.getElementById('cfg-nama-bendahara').value.trim();
+    const niyBendahara = document.getElementById('cfg-niy-bendahara').value.trim();
+
+    if (!window.appData[jenjang]) window.appData[jenjang] = {};
+    window.appData[jenjang].pengesahan = { namaKepsek, niyKepsek, namaBendahara, niyBendahara };
+    localStorage.setItem('cfg_nama_kepsek_' + jenjang, namaKepsek);
+    localStorage.setItem('cfg_niy_kepsek_' + jenjang, niyKepsek);
+    localStorage.setItem('cfg_nama_bendahara_' + jenjang, namaBendahara);
+    localStorage.setItem('cfg_niy_bendahara_' + jenjang, niyBendahara);
+    saveStorage();
+    loadJenjangSettingsUI(jenjang);
+
+    alert(`Pengaturan pengesahan unit ${jenjang.toUpperCase()} berhasil disimpan!`);
 }
 
 function switchJenjang(target) {
     currentJenjang = target;
+    window.currentJenjang = target;
+    
     const btnPutra = document.getElementById('btn-putra');
     const btnPutri = document.getElementById('btn-putri');
+    const rabBtnPutra = document.getElementById('rab-btn-putra');
+    const rabBtnPutri = document.getElementById('rab-btn-putri');
+    const activeBadge = document.getElementById('active-badge');
+    const labelSantri = document.getElementById('label-santri-jenjang');
+    const inputSantri = document.getElementById('input-santri');
 
     if (target === 'putra') {
-        btnPutra.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all bg-amber-500 text-white shadow";
-        btnPutri.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all text-emerald-300 hover:text-white";
-        document.getElementById('active-badge').innerText = "MMTQ / MTTQ PUTRA";
-        document.getElementById('print-jenjang').innerText = "PUTRA";
-        document.getElementById('pdf-jenjang').innerText = "PUTRA";
-        document.getElementById('buku-jenjang').innerText = "PUTRA";
-        document.getElementById('ak-jenjang').innerText = "PUTRA";
+        if (btnPutra) btnPutra.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all bg-amber-500 text-white shadow";
+        if (btnPutri) btnPutri.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all text-emerald-300 hover:text-white";
+        if (rabBtnPutra) rabBtnPutra.className = "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition";
+        if (rabBtnPutri) rabBtnPutri.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition";
+        if (activeBadge) activeBadge.innerText = "MMTQ PUTRA (Terpisah)";
+        if (labelSantri) labelSantri.innerText = "Santri Putra:";
     } else {
-        btnPutri.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all bg-amber-500 text-white shadow";
-        btnPutra.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all text-emerald-300 hover:text-white";
-        document.getElementById('active-badge').innerText = "MMTQ / MTTQ PUTRI";
-        document.getElementById('print-jenjang').innerText = "PUTRI";
-        document.getElementById('pdf-jenjang').innerText = "PUTRI";
-        document.getElementById('buku-jenjang').innerText = "PUTRI";
-        document.getElementById('ak-jenjang').innerText = "PUTRI";
+        if (btnPutri) btnPutri.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all bg-amber-500 text-white shadow";
+        if (btnPutra) btnPutra.className = "w-1/2 py-1.5 rounded font-semibold text-xs transition-all text-emerald-300 hover:text-white";
+        if (rabBtnPutri) rabBtnPutri.className = "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition";
+        if (rabBtnPutra) rabBtnPutra.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition";
+        if (activeBadge) activeBadge.innerText = "MMTQ PUTRI (Terpisah)";
+        if (labelSantri) labelSantri.innerText = "Santri Putri:";
     }
 
-    resetFilter();
+    ['print-jenjang', 'pdf-jenjang', 'buku-jenjang', 'ak-jenjang'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = target.toUpperCase();
+    });
+
+    if (inputSantri && db[target]) {
+        inputSantri.value = getSantriCount(db[target], target);
+    }
+
+    loadJenjangSettingsUI(target);
+
+    // Reset filter UI & state cleanly without double-rendering before views update
+    syncFiltersUI('', '', 'all', 'all');
+    filteredTransactions = null;
+
+    renderAll();
+    renderRABTahunanTable(db[target]);
+    renderSyncedAnalysisTables(db[target]);
+
     if (activePage === 'tabungan') renderTabungan();
     else if (activePage === 'baksos') renderBaksos();
     else if (activePage === 'mou') renderMOU();
     else if (activePage === 'mbg') renderMBG();
     else if (activePage === 'spp') renderSPP();
     else if (activePage === 'bukti-transaksi') renderBuktiTransaksi();
+    else if (activePage === 'arus-kas-gabungan') renderArusKasBulananGabungan();
 }
 
 function updateJumlahSantri(val) {
     const parsed = parseInt(val, 10);
-    db[currentJenjang].santri = (!isNaN(parsed) && parsed > 0) ? parsed : 1;
+    const num = (!isNaN(parsed) && parsed >= 0) ? parsed : 0;
+    if (!db[currentJenjang]) db[currentJenjang] = {};
+    db[currentJenjang].santri = num;
+    db[currentJenjang].jumlahSantri = num;
+    if (window.appData && window.appData[currentJenjang]) {
+        window.appData[currentJenjang].santri = num;
+        window.appData[currentJenjang].jumlahSantri = num;
+    }
     saveStorage();
     renderAll();
+    renderSyncedAnalysisTables(db[currentJenjang]);
+    if (activePage === 'mbg') renderMBG();
+    showFloatingToast(`Jumlah Santri ${currentJenjang.toUpperCase()} diperbarui: ${num} siswa`);
 }
 
 
 // PART 2: CORE RENDERERS & ANALYSIS
 function renderAll() {
     const data = db[currentJenjang];
-    document.getElementById('input-santri').value = data.santri;
+    const unitSantri = getSantriCount(data, currentJenjang);
+    const inputSantriEl = document.getElementById('input-santri');
+    if (inputSantriEl) inputSantriEl.value = unitSantri;
+    const labelSantriEl = document.getElementById('label-santri-jenjang');
+    if (labelSantriEl) labelSantriEl.innerText = currentJenjang === 'putra' ? 'Santri Putra:' : 'Santri Putri:';
+
+    const lockBadge = document.getElementById('badge-lock-status-dash');
+    if (lockBadge && typeof isMonthLocked === 'function') {
+        const currM = (window.appData && window.appData.selectedMonth) || '07';
+        const currY = (window.appData && window.appData.selectedYear) || '2026';
+        if (isMonthLocked(currM, currY, currentJenjang)) {
+            lockBadge.innerText = `🔒 Periode ${currM}/${currY} Terkunci (${currentJenjang.toUpperCase()})`;
+            lockBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300';
+        } else {
+            lockBadge.innerText = `🔓 Periode Terbuka (${currentJenjang.toUpperCase()})`;
+            lockBadge.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        }
+    }
+    const modeBadge = document.getElementById('badge-mode-sistem');
+    if (modeBadge) {
+        modeBadge.innerText = (data.transaksi && data.transaksi.length > 0) ? `Aktif (${data.transaksi.length} Tx)` : 'Siap Pakai';
+    }
 
     data.transaksi.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
 
@@ -2828,17 +3167,16 @@ function renderAll() {
 
     let totalBKM = 0, totalBKT = 0, totalOPB = 0, totalOPT = 0;
     listTx.forEach(t => {
-        if (t.tipe === 'BKM') totalBKM += (parseFloat(t.masuk) || 0);
-        if (t.tipe === 'BKT') totalBKT += (parseFloat(t.masuk) || 0);
-        if (t.tipe === 'OPB') totalOPB += (parseFloat(t.keluar) || 0);
-        if (t.tipe === 'OPT') totalOPT += (parseFloat(t.keluar) || 0);
+        if (t.tipe === 'BKM') totalBKM += getTxMasuk(t);
+        if (t.tipe === 'BKT') totalBKT += getTxMasuk(t);
+        if (t.tipe === 'OPB') totalOPB += getTxKeluar(t);
+        if (t.tipe === 'OPT') totalOPT += getTxKeluar(t);
     });
 
-    let saldoAwalFilterBendahara = parseFloat(data.saldoLaluBendahara) || 0;
-    let saldoAwalFilterTaktis = parseFloat(data.saldoLaluTaktis) || 0;
+    let saldoAwalFilterBendahara = getSaldoAwalBendahara(data);
+    let saldoAwalFilterTaktis = getSaldoAwalTaktis(data);
 
     if (filteredTransactions !== null) {
-        // Fix academic year starting balance date
         let firstDate = currentFilterCriteria.tglMulai;
         if (!firstDate && currentFilterCriteria.bulan !== 'all') {
             const mObj = listBulanJulJun.find(b => b.code === currentFilterCriteria.bulan) || listBulanJulJun[0];
@@ -2848,10 +3186,10 @@ function renderAll() {
         if (firstDate) {
             data.transaksi.forEach(t => {
                 if (t.tanggal < firstDate) {
-                    if (t.tipe === 'BKM') saldoAwalFilterBendahara += (parseFloat(t.masuk) || 0);
-                    if (t.tipe === 'OPB') saldoAwalFilterBendahara -= (parseFloat(t.keluar) || 0);
-                    if (t.tipe === 'BKT') saldoAwalFilterTaktis += (parseFloat(t.masuk) || 0);
-                    if (t.tipe === 'OPT') saldoAwalFilterTaktis -= (parseFloat(t.keluar) || 0);
+                    if (t.tipe === 'BKM') saldoAwalFilterBendahara += getTxMasuk(t);
+                    if (t.tipe === 'OPB') saldoAwalFilterBendahara -= getTxKeluar(t);
+                    if (t.tipe === 'BKT') saldoAwalFilterTaktis += getTxMasuk(t);
+                    if (t.tipe === 'OPT') saldoAwalFilterTaktis -= getTxKeluar(t);
                 }
             });
         }
@@ -2886,10 +3224,10 @@ function renderAll() {
         <div class="flex justify-between text-rose-600"><span>Pengeluaran Taktis (OPT):</span> <b>-${formatRupiah(totalOPT)}</b></div>
     `;
 
-    const santriCount = data.santri > 0 ? data.santri : 1;
+    const santriCount = unitSantri > 0 ? unitSantri : 1;
     const mtdPerSantri = totalKeluar / santriCount;
     let akumulasiYTD = 0;
-    data.transaksi.forEach(t => akumulasiYTD += (parseFloat(t.keluar) || 0));
+    data.transaksi.forEach(t => akumulasiYTD += getTxKeluar(t));
     const ytdPerSantri = akumulasiYTD / santriCount;
 
     document.getElementById('card-mtd-ytd').innerText = `MTD: ${formatRupiah(mtdPerSantri)} | YTD: ${formatRupiah(ytdPerSantri)} / Santri`;
@@ -2933,13 +3271,16 @@ function renderRincianBukuKas(data, listTx, awalBendahara, awalTaktis) {
         tbodyBendahara.innerHTML += `<tr><td colspan="10" class="p-4 text-center text-slate-400 italic">Belum ada transaksi kas bendahara.</td></tr>`;
     } else {
         txBendahara.forEach((t, i) => {
-            const masuk = parseFloat(t.masuk) || 0;
-            const keluar = parseFloat(t.keluar) || 0;
+            const masuk = getTxMasuk(t);
+            const keluar = getTxKeluar(t);
             runningSaldoBendahara += (masuk - keluar);
 
             const monthCode = t.tanggal ? t.tanggal.substring(5, 7) : '07';
             const monthObj = listBulanJulJun.find(b => b.code === monthCode);
             const monthName = monthObj ? monthObj.name : 'Juli';
+            const komp = getTxKomponen(t);
+            const rinc = getTxRincian(t);
+            const refId = t.id || t.kode || '';
 
             tbodyBendahara.innerHTML += `
                 <tr class="border-b border-slate-100 hover:bg-slate-50">
@@ -2949,14 +3290,14 @@ function renderRincianBukuKas(data, listTx, awalBendahara, awalTaktis) {
                     <td class="p-2.5 text-slate-500">${t.tanggal}</td>
                     <td class="p-2.5 font-mono text-xs font-semibold">${t.kode}</td>
                     <td class="p-2.5">
-                        <b>${t.uraian}</b> - <span class="text-slate-500">${t.rincian || '-'}</span>
+                        <b>${komp}</b> - <span class="text-slate-500">${rinc}</span>
                     </td>
                     <td class="p-2.5 text-right font-semibold text-emerald-600">${masuk > 0 ? formatRupiah(masuk) : '-'}</td>
                     <td class="p-2.5 text-right font-semibold text-rose-600">${keluar > 0 ? formatRupiah(keluar) : '-'}</td>
                     <td class="p-2.5 text-right font-bold text-slate-800 bg-emerald-50/50">${formatRupiah(runningSaldoBendahara)}</td>
                     <td class="p-2.5 text-center">
                         <span class="px-2 py-0.5 rounded text-xs font-semibold ${t.tipe === 'BKM' ? 'badge-bkm' : 'badge-opb'}">${t.tipe}</span>
-                        <button onclick="buatKwitansiDariTransaksi('${t.kode}', '${t.tanggal}', '${t.uraian} - ${t.rincian || ''}', ${masuk > 0 ? masuk : keluar}, '${t.tipe}')" title="Cetak Kwitansi" class="ml-1 text-slate-500 hover:text-emerald-700">🖨️</button>
+                        <button onclick="buatKwitansiDariTransaksi('${refId}')" title="Cetak Kwitansi" class="ml-1 text-slate-500 hover:text-emerald-700">🖨️</button>
                     </td>
                 </tr>
             `;
@@ -2989,13 +3330,16 @@ function renderRincianBukuKas(data, listTx, awalBendahara, awalTaktis) {
         tbodyTaktis.innerHTML += `<tr><td colspan="10" class="p-4 text-center text-slate-400 italic">Belum ada transaksi dana taktis.</td></tr>`;
     } else {
         txTaktis.forEach((t, i) => {
-            const masuk = parseFloat(t.masuk) || 0;
-            const keluar = parseFloat(t.keluar) || 0;
+            const masuk = getTxMasuk(t);
+            const keluar = getTxKeluar(t);
             runningSaldoTaktis += (masuk - keluar);
 
             const monthCode = t.tanggal ? t.tanggal.substring(5, 7) : '07';
             const monthObj = listBulanJulJun.find(b => b.code === monthCode);
             const monthName = monthObj ? monthObj.name : 'Juli';
+            const komp = getTxKomponen(t);
+            const rinc = getTxRincian(t);
+            const refId = t.id || t.kode || '';
 
             tbodyTaktis.innerHTML += `
                 <tr class="border-b border-slate-100 hover:bg-slate-50">
@@ -3005,14 +3349,14 @@ function renderRincianBukuKas(data, listTx, awalBendahara, awalTaktis) {
                     <td class="p-2.5 text-slate-500">${t.tanggal}</td>
                     <td class="p-2.5 font-mono text-xs font-semibold">${t.kode}</td>
                     <td class="p-2.5">
-                        <b>${t.uraian}</b> - <span class="text-slate-500">${t.rincian || '-'}</span>
+                        <b>${komp}</b> - <span class="text-slate-500">${rinc}</span>
                     </td>
                     <td class="p-2.5 text-right font-semibold text-blue-600">${masuk > 0 ? formatRupiah(masuk) : '-'}</td>
                     <td class="p-2.5 text-right font-semibold text-rose-600">${keluar > 0 ? formatRupiah(keluar) : '-'}</td>
                     <td class="p-2.5 text-right font-bold text-slate-800 bg-amber-50/50">${formatRupiah(runningSaldoTaktis)}</td>
                     <td class="p-2.5 text-center">
                         <span class="px-2 py-0.5 rounded text-xs font-semibold ${t.tipe === 'BKT' ? 'badge-bkt' : 'badge-opt'}">${t.tipe}</span>
-                        <button onclick="buatKwitansiDariTransaksi('${t.kode}', '${t.tanggal}', '${t.uraian} - ${t.rincian || ''}', ${masuk > 0 ? masuk : keluar}, '${t.tipe}')" title="Cetak Kwitansi" class="ml-1 text-slate-500 hover:text-amber-700">🖨️</button>
+                        <button onclick="buatKwitansiDariTransaksi('${refId}')" title="Cetak Kwitansi" class="ml-1 text-slate-500 hover:text-amber-700">🖨️</button>
                     </td>
                 </tr>
             `;
@@ -3030,29 +3374,30 @@ function renderArusKasBulananGabungan() {
     document.getElementById('lbl-arus-kas-bulan-tahun').innerText = `${bulanObj.name} ${bulanObj.year}`;
 
     const currentYearMonth = `${bulanObj.year}-${bulanObj.code}`;
-    const santriCount = data.santri > 0 ? data.santri : 1;
+    const unitSantri = getSantriCount(data, currentJenjang);
+    const santriCount = unitSantri > 0 ? unitSantri : 1;
 
     let ytdAccumulatedKeluar = 0;
     for (let b of listBulanJulJun) {
         if (b.code === selBulan) break;
         const prevTxs = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`));
-        prevTxs.forEach(t => ytdAccumulatedKeluar += (parseFloat(t.keluar) || 0));
+        prevTxs.forEach(t => ytdAccumulatedKeluar += getTxKeluar(t));
     }
 
-    let saldoAwalBulan = (parseFloat(data.saldoLaluBendahara) || 0) + (parseFloat(data.saldoLaluTaktis) || 0);
+    let saldoAwalBulan = getSaldoAwalBendahara(data) + getSaldoAwalTaktis(data);
     for (let b of listBulanJulJun) {
         if (b.code === selBulan) break;
         const prevTxs = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`));
         prevTxs.forEach(t => {
-            saldoAwalBulan += (parseFloat(t.masuk) || 0) - (parseFloat(t.keluar) || 0);
+            saldoAwalBulan += getTxMasuk(t) - getTxKeluar(t);
         });
     }
 
     const txsBulanIni = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(currentYearMonth));
     txsBulanIni.sort((a, b) => new Date(a.tanggal) - new Date(b.tanggal));
 
-    const totalMasukBulan = txsBulanIni.reduce((acc, t) => acc + (parseFloat(t.masuk) || 0), 0);
-    const totalKeluarBulan = txsBulanIni.reduce((acc, t) => acc + (parseFloat(t.keluar) || 0), 0);
+    const totalMasukBulan = txsBulanIni.reduce((acc, t) => acc + getTxMasuk(t), 0);
+    const totalKeluarBulan = txsBulanIni.reduce((acc, t) => acc + getTxKeluar(t), 0);
 
     const mtdBulanIni = totalKeluarBulan / santriCount;
     const ytdBulanIni = (ytdAccumulatedKeluar + totalKeluarBulan) / santriCount;
@@ -3087,8 +3432,8 @@ function renderArusKasBulananGabungan() {
         tbody.innerHTML += `<tr><td colspan="10" class="p-6 text-center text-slate-400 italic">Belum ada transaksi di bulan ${bulanObj.name} ${bulanObj.year}.</td></tr>`;
     } else {
         txsBulanIni.forEach((t, idx) => {
-            const m = parseFloat(t.masuk) || 0;
-            const k = parseFloat(t.keluar) || 0;
+            const m = getTxMasuk(t);
+            const k = getTxKeluar(t);
             runningSaldo += (m - k);
             runningKeluarBulan += k;
 
@@ -3106,7 +3451,7 @@ function renderArusKasBulananGabungan() {
                     <td class="p-2.5 text-center">${idx + 1}</td>
                     <td class="p-2.5 text-slate-600">${t.tanggal}</td>
                     <td class="p-2.5 font-mono font-semibold">${t.kode}</td>
-                    <td class="p-2.5"><b>${t.uraian}</b> - <span class="text-slate-500">${t.rincian || '-'}</span></td>
+                    <td class="p-2.5"><b>${getTxKomponen(t)}</b> - <span class="text-slate-500">${getTxRincian(t)}</span></td>
                     <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[11px] font-semibold ${badgeClass}">${tipeLabel}</span></td>
                     <td class="p-2.5 text-right font-semibold text-emerald-600">${m > 0 ? formatRupiah(m) : '-'}</td>
                     <td class="p-2.5 text-right font-semibold text-rose-600">${k > 0 ? formatRupiah(k) : '-'}</td>
@@ -3148,19 +3493,24 @@ function renderJurnalTable(list) {
         else if (t.tipe === 'OPT') { badgeClass = 'badge-opt'; badgeLabel = 'Kepsek Taktis (OPT)'; }
 
         const realIndex = db[currentJenjang].transaksi.findIndex(item => item === t);
+        const masukVal = getTxMasuk(t);
+        const keluarVal = getTxKeluar(t);
+        const kompVal = getTxKomponen(t);
+        const rincVal = getTxRincian(t);
+        const refId = t.id || realIndex;
 
         tbody.innerHTML += `
             <tr class="border-b border-slate-100 hover:bg-slate-50 transition">
                 <td class="p-3 text-center">${realIndex + 1}</td>
                 <td class="p-3 font-mono font-semibold">${t.kode}</td>
                 <td class="p-3 text-slate-500">${t.tanggal}</td>
-                <td class="p-3 font-medium">${t.uraian}</td>
-                <td class="p-3 text-slate-600">${t.rincian || '-'}</td>
+                <td class="p-3 font-medium">${kompVal}</td>
+                <td class="p-3 text-slate-600">${rincVal}</td>
                 <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-semibold ${badgeClass}">${badgeLabel}</span></td>
-                <td class="p-3 text-right font-semibold text-emerald-600">${t.masuk > 0 ? formatRupiah(t.masuk) : '-'}</td>
-                <td class="p-3 text-right font-semibold text-rose-600">${t.keluar > 0 ? formatRupiah(t.keluar) : '-'}</td>
+                <td class="p-3 text-right font-semibold text-emerald-600">${masukVal > 0 ? formatRupiah(masukVal) : '-'}</td>
+                <td class="p-3 text-right font-semibold text-rose-600">${keluarVal > 0 ? formatRupiah(keluarVal) : '-'}</td>
                 <td class="p-3 text-center no-print col-tx-action">
-                    <button onclick="buatKwitansiDariTransaksi('${t.kode}', '${t.tanggal}', '${t.uraian} - ${t.rincian || ''}', ${t.masuk > 0 ? t.masuk : t.keluar}, '${t.tipe}')" class="text-emerald-700 hover:underline mr-2 font-medium" title="Cetak Kwitansi">🖨️ Kwitansi</button>
+                    <button onclick="buatKwitansiDariTransaksi('${refId}')" class="text-emerald-700 hover:underline mr-2 font-medium" title="Cetak Kwitansi">🖨️ Kwitansi</button>
                     <button onclick="editTransaksi(${realIndex})" class="text-blue-600 hover:underline mr-2 font-medium">Edit</button>
                     <button onclick="deleteTransaksi(${realIndex})" class="text-rose-600 hover:underline font-medium">Hapus</button>
                 </td>
@@ -3176,19 +3526,20 @@ function renderRekapBulananDetailTable(data) {
 
     let grandBKM = 0, grandBKT = 0, grandMasuk = 0;
     let grandOPB = 0, grandOPT = 0, grandKeluar = 0;
-    const santriCount = data.santri > 0 ? data.santri : 1;
+    const unitSantri = getSantriCount(data, currentJenjang);
+    const santriCount = unitSantri > 0 ? unitSantri : 1;
 
     let runningKeluarYTD = 0;
 
     listBulanJulJun.forEach((b, i) => {
         const txs = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`));
 
-        const bkm = txs.filter(t => t.tipe === 'BKM').reduce((a, t) => a + (parseFloat(t.masuk) || 0), 0);
-        const bkt = txs.filter(t => t.tipe === 'BKT').reduce((a, t) => a + (parseFloat(t.masuk) || 0), 0);
+        const bkm = txs.filter(t => t.tipe === 'BKM').reduce((a, t) => a + getTxMasuk(t), 0);
+        const bkt = txs.filter(t => t.tipe === 'BKT').reduce((a, t) => a + getTxMasuk(t), 0);
         const totIn = bkm + bkt;
 
-        const opb = txs.filter(t => t.tipe === 'OPB').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
-        const opt = txs.filter(t => t.tipe === 'OPT').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
+        const opb = txs.filter(t => t.tipe === 'OPB').reduce((a, t) => a + getTxKeluar(t), 0);
+        const opt = txs.filter(t => t.tipe === 'OPT').reduce((a, t) => a + getTxKeluar(t), 0);
         const totOut = opb + opt;
 
         const sisa = totIn - totOut;
@@ -3242,13 +3593,16 @@ function renderYTDTable(data, listTx) {
     komponenPengeluaran.forEach(k => currentExp[k] = 0);
 
     listTx.forEach(t => {
-        if (t.keluar > 0 && currentExp.hasOwnProperty(t.uraian)) {
-            currentExp[t.uraian] += (parseFloat(t.keluar) || 0);
+        const kOut = getTxKeluar(t);
+        const komp = getTxKomponen(t);
+        if (kOut > 0 && currentExp.hasOwnProperty(komp)) {
+            currentExp[komp] += kOut;
         }
     });
 
     let totBL = 0, totBB = 0, totYTD = 0;
-    const santriCount = data.santri > 0 ? data.santri : 1;
+    const unitSantri = getSantriCount(data, currentJenjang);
+    const santriCount = unitSantri > 0 ? unitSantri : 1;
 
     komponenPengeluaran.forEach(k => {
         const bLalu = (data.bulanLalu && data.bulanLalu[k]) ? parseFloat(data.bulanLalu[k]) : 0;
@@ -3288,21 +3642,22 @@ function renderSyncedAnalysisTables(data) {
 
 // 6 TABEL ANALISIS LENGKAP & BEBAS KONTRA LOGIKA
 function generateAnalysisTablesHTML(data) {
-    const santriCount = data.santri > 0 ? data.santri : 1;
+    const unitSantri = getSantriCount(data, currentJenjang);
+    const santriCount = unitSantri > 0 ? unitSantri : 1;
 
     // 1. MTD PER SANTRI
     let rowsMTD = '';
     let totalPengeluaranTahun = 0;
     listBulanJulJun.forEach((b, i) => {
         const txBulan = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`));
-        const expBulanIni = txBulan.reduce((acc, t) => acc + (parseFloat(t.keluar) || 0), 0);
+        const expBulanIni = txBulan.reduce((acc, t) => acc + getTxKeluar(t), 0);
         totalPengeluaranTahun += expBulanIni;
         const mtdBulanIni = expBulanIni / santriCount;
 
         let expBulanLalu = 0;
         if (i > 0) {
             const prevM = listBulanJulJun[i - 1];
-            expBulanLalu = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${prevM.year}-${prevM.code}`)).reduce((acc, t) => acc + (parseFloat(t.keluar) || 0), 0);
+            expBulanLalu = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${prevM.year}-${prevM.code}`)).reduce((acc, t) => acc + getTxKeluar(t), 0);
         }
         const mtdBulanLalu = expBulanLalu / santriCount;
         const selisihMTD = mtdBulanIni - mtdBulanLalu;
@@ -3334,7 +3689,7 @@ function generateAnalysisTablesHTML(data) {
     let totalTahunBerjalan = 0;
     komponenPengeluaran.forEach((k, i) => {
         const tLalu = (data.tahunLalu && data.tahunLalu[k]) ? parseFloat(data.tahunLalu[k]) : 0;
-        const tIni = data.transaksi.filter(t => t.uraian === k).reduce((acc, t) => acc + (parseFloat(t.keluar) || 0), 0);
+        const tIni = data.transaksi.filter(t => getTxKomponen(t) === k).reduce((acc, t) => acc + getTxKeluar(t), 0);
         const selisih = tIni - tLalu;
         const pct = (tLalu === 0) ? (tIni > 0 ? 100 : 0) : ((selisih / tLalu) * 100).toFixed(1);
 
@@ -3359,7 +3714,7 @@ function generateAnalysisTablesHTML(data) {
     // 3. PROYEKSI ANGGARAN TAHUN DEPAN (TA 2027/2028) - FIXED ANNUALIZATION
     let activeMonthsCount = 0;
     listBulanJulJun.forEach(b => {
-        const hasTx = data.transaksi.some(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && t.keluar > 0);
+        const hasTx = data.transaksi.some(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && getTxKeluar(t) > 0);
         if (hasTx) activeMonthsCount++;
     });
     if (activeMonthsCount === 0) activeMonthsCount = 1;
@@ -3367,7 +3722,7 @@ function generateAnalysisTablesHTML(data) {
     let rowsProyeksi = '';
     let grandTotalProyeksi = 0;
     komponenPengeluaran.forEach((k, idx) => {
-        const realisasiSaatIni = data.transaksi.filter(t => t.uraian === k).reduce((acc, t) => acc + (parseFloat(t.keluar) || 0), 0);
+        const realisasiSaatIni = data.transaksi.filter(t => getTxKomponen(t) === k).reduce((acc, t) => acc + getTxKeluar(t), 0);
         const monthlyAvg = realisasiSaatIni / activeMonthsCount;
         const proyeksiTahunDepan = monthlyAvg > 0 ? (monthlyAvg * 12 * 1.10) : 12000000;
         grandTotalProyeksi += proyeksiTahunDepan;
@@ -3395,7 +3750,7 @@ function generateAnalysisTablesHTML(data) {
         const targetBln = (parseFloat(mData.atk) || 0) + (parseFloat(mData.taktis) || 0) + (parseFloat(mData.konsumsi) || 0) + (parseFloat(mData.kebersihan) || 0);
 
         const txs = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`));
-        const outAct = txs.reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
+        const outAct = txs.reduce((a, t) => a + getTxKeluar(t), 0);
         const sisaAnggaran = targetBln - outAct;
         const pctPenyerapan = targetBln > 0 ? ((outAct / targetBln) * 100).toFixed(1) : (outAct > 0 ? 100 : 0);
 
@@ -3428,10 +3783,10 @@ function generateAnalysisTablesHTML(data) {
     let sumATK = 0, sumTaktis = 0, sumKonsumsi = 0, sumKebersihan = 0;
     listBulanJulJun.forEach((b, i) => {
         const txs = data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`));
-        const atk = txs.filter(t => t.uraian === 'ATK').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
-        const taktis = txs.filter(t => t.uraian === 'Dana Taktis').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
-        const konsumsi = txs.filter(t => t.uraian === 'Konsumsi & Snack' || t.uraian.includes('Konsumsi') || t.uraian.includes('Snack')).reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
-        const kebersihan = txs.filter(t => t.uraian === 'Kebersihan').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
+        const atk = txs.filter(t => getTxKomponen(t) === 'ATK').reduce((a, t) => a + getTxKeluar(t), 0);
+        const taktis = txs.filter(t => getTxKomponen(t) === 'Dana Taktis').reduce((a, t) => a + getTxKeluar(t), 0);
+        const konsumsi = txs.filter(t => { const k = getTxKomponen(t); return k === 'Konsumsi & Snack' || k.includes('Konsumsi') || k.includes('Snack'); }).reduce((a, t) => a + getTxKeluar(t), 0);
+        const kebersihan = txs.filter(t => getTxKomponen(t) === 'Kebersihan').reduce((a, t) => a + getTxKeluar(t), 0);
         const tot = atk + taktis + konsumsi + kebersihan;
 
         sumATK += atk; sumTaktis += taktis; sumKonsumsi += konsumsi; sumKebersihan += kebersihan;
@@ -3453,7 +3808,7 @@ function generateAnalysisTablesHTML(data) {
     // 6. RANGKING PENGELUARAN KOMPONEN
     let rowsRanking = '';
     const compData = komponenPengeluaran.map(k => {
-        const tot = data.transaksi.filter(t => t.uraian === k).reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
+        const tot = data.transaksi.filter(t => getTxKomponen(t) === k).reduce((a, t) => a + getTxKeluar(t), 0);
         return { name: k, total: tot, avg: tot / 12 };
     });
     const grandTotalRanking = compData.reduce((a, c) => a + c.total, 0) || 1;
@@ -3695,7 +4050,7 @@ function updateAllCharts(data, totalMasuk, totalOPB, totalOPT, totalBKM, totalBK
     });
 
     if (chartTahunan) chartTahunan.destroy();
-    const totalOutBerjalan = data.transaksi.reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0);
+    const totalOutBerjalan = data.transaksi.reduce((a, t) => a + getTxKeluar(t), 0);
     const masukTahunLalu = (data.tahunLalu && data.tahunLalu['Pemasukan Yayasan']) ? parseFloat(data.tahunLalu['Pemasukan Yayasan']) : 0;
     let outTahunLalu = 0;
     if (data.tahunLalu) {
@@ -3715,8 +4070,8 @@ function updateAllCharts(data, totalMasuk, totalOPB, totalOPT, totalBKM, totalBK
     });
 
     if (chartTrend) chartTrend.destroy();
-    const trendIn = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`)).reduce((a, t) => a + (parseFloat(t.masuk) || 0), 0));
-    const trendOut = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`)).reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0));
+    const trendIn = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`)).reduce((a, t) => a + getTxMasuk(t), 0));
+    const trendOut = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`)).reduce((a, t) => a + getTxKeluar(t), 0));
 
     chartTrend = new Chart(document.getElementById('chartTrend').getContext('2d'), {
         type: 'line',
@@ -3731,10 +4086,10 @@ function updateAllCharts(data, totalMasuk, totalOPB, totalOPT, totalBKM, totalBK
     });
 
     if (chartTrendKomponen) chartTrendKomponen.destroy();
-    const trendATK = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && t.uraian === 'ATK').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0));
-    const trendTaktis = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && t.uraian === 'Dana Taktis').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0));
-    const trendKonsumsi = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && (t.uraian === 'Konsumsi & Snack' || t.uraian.includes('Konsumsi') || t.uraian.includes('Snack'))).reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0));
-    const trendKebersihan = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && t.uraian === 'Kebersihan').reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0));
+    const trendATK = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && getTxKomponen(t) === 'ATK').reduce((a, t) => a + getTxKeluar(t), 0));
+    const trendTaktis = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && getTxKomponen(t) === 'Dana Taktis').reduce((a, t) => a + getTxKeluar(t), 0));
+    const trendKonsumsi = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && (getTxKomponen(t) === 'Konsumsi & Snack' || getTxKomponen(t).includes('Konsumsi') || getTxKomponen(t).includes('Snack'))).reduce((a, t) => a + getTxKeluar(t), 0));
+    const trendKebersihan = listBulanJulJun.map(b => data.transaksi.filter(t => t.tanggal && t.tanggal.startsWith(`${b.year}-${b.code}`) && getTxKomponen(t) === 'Kebersihan').reduce((a, t) => a + getTxKeluar(t), 0));
 
     chartTrendKomponen = new Chart(document.getElementById('chartTrendKomponen').getContext('2d'), {
         type: 'line',
@@ -3770,7 +4125,7 @@ function updateAllCharts(data, totalMasuk, totalOPB, totalOPT, totalBKM, totalBK
     });
 
     if (chartSaldoKumulatif) chartSaldoKumulatif.destroy();
-    let runningBalance = (parseFloat(data.saldoLaluBendahara) || 0) + (parseFloat(data.saldoLaluTaktis) || 0);
+    let runningBalance = getSaldoAwalBendahara(data) + getSaldoAwalTaktis(data);
     const balanceTrend = listBulanJulJun.map((b, idx) => {
         const inM = trendIn[idx] || 0;
         const outM = trendOut[idx] || 0;
@@ -3795,7 +4150,7 @@ function updateAllCharts(data, totalMasuk, totalOPB, totalOPT, totalBKM, totalBK
     });
 
     if (donutChart) donutChart.destroy();
-    const compValues = komponenPengeluaran.map(k => data.transaksi.filter(t => t.uraian === k).reduce((a, t) => a + (parseFloat(t.keluar) || 0), 0));
+    const compValues = komponenPengeluaran.map(k => data.transaksi.filter(t => getTxKomponen(t) === k).reduce((a, t) => a + getTxKeluar(t), 0));
     donutChart = new Chart(document.getElementById('donutChart').getContext('2d'), {
         type: 'doughnut',
         data: {
@@ -3962,9 +4317,9 @@ function openModal(isEdit = false, index = -1) {
             onTipeChange(false);
             if (tglInput) tglInput.value = trx.tanggal || '';
             if (document.getElementById('form-kode')) document.getElementById('form-kode').value = trx.kode || '';
-            if (document.getElementById('form-uraian')) document.getElementById('form-uraian').value = trx.kategori || trx.uraian || '';
-            if (document.getElementById('form-rincian')) document.getElementById('form-rincian').value = trx.uraian || '';
-            if (document.getElementById('form-nominal')) document.getElementById('form-nominal').value = trx.nominal || 0;
+            if (document.getElementById('form-uraian')) document.getElementById('form-uraian').value = getTxKomponen(trx);
+            if (document.getElementById('form-rincian')) document.getElementById('form-rincian').value = getTxRincian(trx);
+            if (document.getElementById('form-nominal')) document.getElementById('form-nominal').value = formatNumberDot(trx.nominal || trx.masuk || trx.keluar || 0);
         }
     } else {
         if (title) title.innerText = 'Input Transaksi Operasional Baru';
@@ -4074,6 +4429,7 @@ function onTanggalChange() {
 function saveTransaksi(e) {
     if (e) e.preventDefault();
     
+    const jenjang = window.currentJenjang || 'putra';
     const editIdxEl = document.getElementById('edit-index');
     const editIndex = editIdxEl ? parseInt(editIdxEl.value) : -1;
     
@@ -4082,12 +4438,12 @@ function saveTransaksi(e) {
     const tanggal = document.getElementById('form-tanggal')?.value || '';
     const komponen = document.getElementById('form-uraian')?.value || '';
     const rincian = document.getElementById('form-rincian')?.value || '';
-    const nominal = parseFloat(document.getElementById('form-nominal')?.value) || 0;
+    const nominal = parseNumberDot(document.getElementById('form-nominal')?.value);
     
     const mStr = tanggal ? tanggal.split('-')[1] : '';
     const yStr = tanggal ? tanggal.split('-')[0] : '';
     if (typeof isMonthLocked === 'function' && isMonthLocked(mStr, yStr, jenjang)) {
-        alert("PERIODE TERKUNCI:\nPembukuan periode bulan " + mStr + "/" + yStr + " telah DITUTUP BUKU.\nTransaksi tidak dapat ditambahkan atau diubah. Silakan buka kunci periode terlebih dahulu di menu Tutup Buku jika diperlukan.");
+        alert("PERIODE TERKUNCI:\nPembukuan periode bulan " + mStr + "/" + yStr + " unit " + jenjang.toUpperCase() + " telah DITUTUP BUKU.\nTransaksi tidak dapat ditambahkan atau diubah. Silakan buka kunci periode terlebih dahulu di menu Tutup Buku jika diperlukan.");
         return;
     }
 
@@ -4096,7 +4452,6 @@ function saveTransaksi(e) {
         return;
     }
     
-    const jenjang = window.currentJenjang || 'putra';
     if (!window.appData[jenjang]) window.appData[jenjang] = { transaksi: [] };
     if (!Array.isArray(window.appData[jenjang].transaksi)) window.appData[jenjang].transaksi = [];
     
@@ -4105,8 +4460,8 @@ function saveTransaksi(e) {
     // Check if it's Internal Transfer (TRF)
     if (tipe === 'TRF' && editIndex < 0) {
         const trfPairId = 'TRF-PAIR-' + Date.now();
-        const yStr = tanggal.split('-')[0].slice(2);
-        const mStr = tanggal.split('-')[1];
+        const yyStr = tanggal.split('-')[0].slice(2);
+        const mmStr = tanggal.split('-')[1];
         const jUpper = jenjang.toUpperCase();
         
         // 1. Entry OPB (Pengeluaran Kas Bendahara)
@@ -4115,10 +4470,14 @@ function saveTransaksi(e) {
             tanggal,
             tipe: 'OPB',
             buku: 'bendahara',
-            kode: `OPB-${jUpper}-${yStr}${mStr}-TRF${Math.floor(100 + Math.random() * 900)}`,
+            kode: `OPB-${jUpper}-${yyStr}${mmStr}-TRF${Math.floor(100 + Math.random() * 900)}`,
             kategori: 'Transfer Dropping Kas Taktis Kepsek',
-            uraian: `[Transfer Internal] ${rincian} (Dropping Kas Taktis Kepsek)`,
+            komponen: 'Transfer Dropping Kas Taktis Kepsek',
+            uraian: 'Transfer Dropping Kas Taktis Kepsek',
+            rincian: `[Transfer Internal] ${rincian} (Dropping Kas Taktis Kepsek)`,
             nominal,
+            masuk: 0,
+            keluar: nominal,
             keterangan: `Pasangan transfer dropping ke Kas Taktis [Ref: ${trfPairId}]`,
             pairId: trfPairId,
             createdAt: new Date().toISOString()
@@ -4130,10 +4489,14 @@ function saveTransaksi(e) {
             tanggal,
             tipe: 'BKT',
             buku: 'taktis',
-            kode: `BKT-${jUpper}-${yStr}${mStr}-TRF${Math.floor(100 + Math.random() * 900)}`,
+            kode: `BKT-${jUpper}-${yyStr}${mmStr}-TRF${Math.floor(100 + Math.random() * 900)}`,
             kategori: 'Penerimaan Dropping dari Kas Bendahara',
-            uraian: `[Transfer Internal] ${rincian} (Diterima dari Kas Bendahara)`,
+            komponen: 'Penerimaan Dropping dari Kas Bendahara',
+            uraian: 'Penerimaan Dropping dari Kas Bendahara',
+            rincian: `[Transfer Internal] ${rincian} (Diterima dari Kas Bendahara)`,
             nominal,
+            masuk: nominal,
+            keluar: 0,
             keterangan: `Pasangan dropping diterima dari Kas Bendahara [Ref: ${trfPairId}]`,
             pairId: trfPairId,
             createdAt: new Date().toISOString()
@@ -4142,6 +4505,7 @@ function saveTransaksi(e) {
         tList.push(opbEntry, bktEntry);
     } else {
         const buku = (tipe === 'BKM' || tipe === 'OPB') ? 'bendahara' : 'taktis';
+        const isMasuk = (tipe === 'BKM' || tipe === 'BKT');
         const trxObj = {
             id: editIndex >= 0 && tList[editIndex] ? tList[editIndex].id : 'trx-' + Date.now(),
             tanggal,
@@ -4149,8 +4513,12 @@ function saveTransaksi(e) {
             buku,
             kode,
             kategori: komponen,
-            uraian: rincian,
+            komponen: komponen,
+            uraian: komponen,
+            rincian: rincian,
             nominal,
+            masuk: isMasuk ? nominal : 0,
+            keluar: isMasuk ? 0 : nominal,
             keterangan: rincian,
             createdAt: editIndex >= 0 && tList[editIndex] ? tList[editIndex].createdAt : new Date().toISOString()
         };
@@ -4182,8 +4550,15 @@ function deleteTransaksi(index) {
     const currentData = window.appData[jenjang] || { transaksi: [] };
     const trx = (currentData.transaksi || [])[index];
     if (!trx) return;
+
+    const mStr = trx.tanggal ? trx.tanggal.split('-')[1] : '';
+    const yStr = trx.tanggal ? trx.tanggal.split('-')[0] : '';
+    if (typeof isMonthLocked === 'function' && isMonthLocked(mStr, yStr, jenjang)) {
+        alert(`PERIODE TERKUNCI:\nTransaksi pada bulan ${mStr}/${yStr} unit ${jenjang.toUpperCase()} telah ditutup buku dan tidak dapat dihapus.`);
+        return;
+    }
     
-    let confirmMsg = `Hapus transaksi [${trx.kode}] "${trx.uraian}" sebesar ${formatRupiah(trx.nominal)}?`;
+    let confirmMsg = `Hapus transaksi [${trx.kode}] "${getTxRincian(trx)}" sebesar ${formatRupiah(trx.nominal || trx.masuk || trx.keluar || 0)}?`;
     if (trx.pairId) {
         confirmMsg = `Transaksi ini adalah bagian dari Transfer Kas Internal berpasangan. Menghapus transaksi ini akan menghapus kedua mutasi (Buku Bendahara & Buku Taktis). Lanjutkan?`;
     }
@@ -4225,15 +4600,15 @@ function openModalSaldoAwal() {
     if (!modal) return;
     
     const jenjang = window.currentJenjang || 'putra';
-    const currentData = window.appData[jenjang] || {};
+    const currentData = (window.appData && window.appData[jenjang]) || db[jenjang] || {};
     
     const setVal = (id, v) => {
         const el = document.getElementById(id);
-        if (el) el.value = v !== undefined && v !== null ? v : 0;
+        if (el) el.value = formatNumberDot(v !== undefined && v !== null ? v : 0);
     };
     
-    setVal('cfg-saldo-bendahara', currentData.saldoAwalBendahara);
-    setVal('cfg-saldo-taktis', currentData.saldoAwalTaktis);
+    setVal('cfg-saldo-bendahara', getSaldoAwalBendahara(currentData));
+    setVal('cfg-saldo-taktis', getSaldoAwalTaktis(currentData));
     
     const tl = currentData.tahunLalu || {};
     setVal('cfg-tl-pemasukan', tl['Pemasukan Yayasan'] || tl.pemasukan);
@@ -4260,10 +4635,14 @@ function saveSaldoAwalHistoris(e) {
     const jenjang = window.currentJenjang || 'putra';
     if (!window.appData[jenjang]) window.appData[jenjang] = {};
     
-    const getVal = id => parseFloat(document.getElementById(id)?.value) || 0;
+    const getVal = id => parseNumberDot(document.getElementById(id)?.value);
     
-    window.appData[jenjang].saldoAwalBendahara = getVal('cfg-saldo-bendahara');
-    window.appData[jenjang].saldoAwalTaktis = getVal('cfg-saldo-taktis');
+    const bVal = getVal('cfg-saldo-bendahara');
+    const tVal = getVal('cfg-saldo-taktis');
+    window.appData[jenjang].saldoAwalBendahara = bVal;
+    window.appData[jenjang].saldoLaluBendahara = bVal;
+    window.appData[jenjang].saldoAwalTaktis = tVal;
+    window.appData[jenjang].saldoLaluTaktis = tVal;
     
     window.appData[jenjang].tahunLalu = {
         'Pemasukan Yayasan': getVal('cfg-tl-pemasukan'),
@@ -4273,10 +4652,12 @@ function saveSaldoAwalHistoris(e) {
         'Kebersihan': getVal('cfg-tl-kebersihan')
     };
     
+    db = window.appData;
+    window.db = window.appData;
     saveStorage();
     closeModalSaldoAwal();
     renderAll();
-    alert('Saldo awal dan data historis tahun lalu berhasil diperbarui!');
+    showFloatingToast('Saldo awal dan data historis berhasil diperbarui!');
 }
 
 // --- RAB (RENCANA ANGGARAN BIAYA) TAHUNAN ---
@@ -4286,11 +4667,8 @@ function changeRABYear() {
     const select = document.getElementById('filter-rab-tahun');
     if (select) currentRABYear = select.value;
     
-    const lbl = document.getElementById('label-rab-tahun');
-    if (lbl) lbl.innerText = `TA ${currentRABYear}`;
-    
     const jenjang = window.currentJenjang || 'putra';
-    renderRABTahunanTable(window.appData[jenjang] || {});
+    renderRABTahunanTable(window.appData ? window.appData[jenjang] : db[jenjang]);
 }
 
 function renderRABTahunanTable(data) {
@@ -4299,10 +4677,11 @@ function renderRABTahunanTable(data) {
     
     tbody.innerHTML = '';
     
-    const currentData = data || (window.appData && window.appData[window.currentJenjang]) || {};
-    const rabYearObj = (currentData.rabData && currentData.rabData[currentRABYear]) 
-        ? currentData.rabData[currentRABYear] 
-        : ((window.appData && window.appData.rab && window.appData.rab['2026'] && window.appData.rab['2026'][window.currentJenjang]) || {});
+    const jenjang = window.currentJenjang || 'putra';
+    const currentData = data || (window.appData && window.appData[jenjang]) || db[jenjang] || {};
+    if (!currentData.rabData) currentData.rabData = {};
+    if (!currentData.rabData[currentRABYear]) currentData.rabData[currentRABYear] = {};
+    const rabYearObj = currentData.rabData[currentRABYear];
     
     const listBulan = [
         { code: '07', year: '2026', name: 'Juli' },
@@ -4322,7 +4701,7 @@ function renderRABTahunanTable(data) {
     let totATK = 0, totTaktis = 0, totKonsumsi = 0, totKebersihan = 0, grandTotalRAB = 0;
     
     listBulan.forEach((b, i) => {
-        const monthData = rabYearObj[b.code] || { atk: 1250000, taktis: 2000000, konsumsi: 2500000, kebersihan: 750000 };
+        const monthData = rabYearObj[b.code] || { atk: 0, taktis: 0, konsumsi: 0, kebersihan: 0 };
         const mATK = parseFloat(monthData.atk) || 0;
         const mTaktis = parseFloat(monthData.taktis) || 0;
         const mKonsumsi = parseFloat(monthData.konsumsi) || 0;
@@ -4340,13 +4719,13 @@ function renderRABTahunanTable(data) {
         tr.innerHTML = `
             <td class="p-2.5 text-center text-slate-400 font-mono">${i + 1}</td>
             <td class="p-2.5 font-bold text-slate-800">${b.name} <span class="text-slate-400 font-normal">(${b.year})</span></td>
-            <td class="p-2.5 text-right font-medium text-slate-700">${formatRupiah(mATK)}</td>
-            <td class="p-2.5 text-right font-medium text-slate-700">${formatRupiah(mTaktis)}</td>
-            <td class="p-2.5 text-right font-medium text-slate-700">${formatRupiah(mKonsumsi)}</td>
-            <td class="p-2.5 text-right font-medium text-slate-700">${formatRupiah(mKebersihan)}</td>
-            <td class="p-2.5 text-right font-bold text-emerald-950 bg-emerald-50/50">${formatRupiah(mTotal)}</td>
+            <td class="p-2.5 text-right font-medium text-slate-700 font-mono">${formatRupiah(mATK)}</td>
+            <td class="p-2.5 text-right font-medium text-slate-700 font-mono">${formatRupiah(mTaktis)}</td>
+            <td class="p-2.5 text-right font-medium text-slate-700 font-mono">${formatRupiah(mKonsumsi)}</td>
+            <td class="p-2.5 text-right font-medium text-slate-700 font-mono">${formatRupiah(mKebersihan)}</td>
+            <td class="p-2.5 text-right font-bold text-emerald-950 bg-emerald-50/50 font-mono">${formatRupiah(mTotal)}</td>
             <td class="p-2.5 text-center no-print">
-                <button onclick="editSingleMonthRAB('${b.code}')" class="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded text-[11px] font-semibold">
+                <button onclick="editSingleMonthRAB('${b.code}', '${b.name}')" class="px-2 py-0.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 rounded text-[11px] font-semibold">
                     Edit
                 </button>
             </td>
@@ -4354,7 +4733,7 @@ function renderRABTahunanTable(data) {
         tbody.appendChild(tr);
     });
     
-    // Update summary cards
+    // Update summary cards (Total Target 1 Tahun per komponen)
     const setTxt = (id, val) => {
         const el = document.getElementById(id);
         if (el) el.innerText = formatRupiah(val);
@@ -4363,18 +4742,50 @@ function renderRABTahunanTable(data) {
     setTxt('rab-total-taktis', totTaktis);
     setTxt('rab-total-konsumsi', totKonsumsi);
     setTxt('rab-total-kebersihan', totKebersihan);
+    setTxt('rab-grand-total', grandTotalRAB);
+    
+    // Update table footer (Total Target 1 Tahun per komponen)
+    setTxt('rab-foot-atk', totATK);
+    setTxt('rab-foot-taktis', totTaktis);
+    setTxt('rab-foot-konsumsi', totKonsumsi);
+    setTxt('rab-foot-kebersihan', totKebersihan);
+    setTxt('rab-foot-total', grandTotalRAB);
+    
+    // Update labels and badges
+    const lbl = document.getElementById('label-rab-tahun');
+    if (lbl) lbl.innerText = `TA ${currentRABYear} (${jenjang === 'putra' ? 'MMTQ PUTRA' : 'MMTQ PUTRI'})`;
+    
+    const badge = document.getElementById('rab-jenjang-badge');
+    if (badge) badge.innerText = jenjang === 'putra' ? 'MMTQ PUTRA (Terpisah)' : 'MMTQ PUTRI (Terpisah)';
+    
+    const rBtnPa = document.getElementById('rab-btn-putra');
+    const rBtnPi = document.getElementById('rab-btn-putri');
+    if (rBtnPa && rBtnPi) {
+        if (jenjang === 'putra') {
+            rBtnPa.className = "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition";
+            rBtnPi.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition";
+        } else {
+            rBtnPi.className = "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white shadow-sm transition";
+            rBtnPa.className = "px-3 py-1 rounded-lg text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition";
+        }
+    }
 }
 
 function openModalInputRAB(useCurrentFilter = false) {
     const modal = document.getElementById('modal-rab-form');
     if (!modal) return;
     
+    const selJenjang = document.getElementById('modal-rab-select-jenjang');
+    if (selJenjang) {
+        selJenjang.value = window.currentJenjang || 'putra';
+    }
+    
     const selectYear = document.getElementById('modal-rab-select-year');
     if (selectYear && useCurrentFilter) {
         selectYear.value = currentRABYear;
     }
     
-    loadTargetRABInputsByYear(selectYear ? selectYear.value : currentRABYear);
+    loadTargetRABInputsByYear(selectYear ? selectYear.value : currentRABYear, selJenjang ? selJenjang.value : (window.currentJenjang || 'putra'));
     
     modal.classList.remove('hidden');
     modal.classList.add('flex');
@@ -4388,9 +4799,9 @@ function closeModalInputRAB() {
     }
 }
 
-function loadTargetRABInputsByYear(selectedYear) {
-    const jenjang = window.currentJenjang || 'putra';
-    const data = window.appData[jenjang] || {};
+function loadTargetRABInputsByYear(selectedYear, targetJenjang) {
+    const jenjang = targetJenjang || (document.getElementById('modal-rab-select-jenjang') ? document.getElementById('modal-rab-select-jenjang').value : (window.currentJenjang || 'putra'));
+    const data = (window.appData && window.appData[jenjang]) || (db && db[jenjang]) || {};
     if (!data.rabData) data.rabData = {};
     if (!data.rabData[selectedYear]) data.rabData[selectedYear] = {};
     
@@ -4416,76 +4827,122 @@ function loadTargetRABInputsByYear(selectedYear) {
     ];
     
     listBulan.forEach(b => {
-        const mData = rabYearObj[b.code] || { atk: 1250000, taktis: 2000000, konsumsi: 2500000, kebersihan: 750000 };
+        const mData = rabYearObj[b.code] || { atk: 0, taktis: 0, konsumsi: 0, kebersihan: 0 };
         const tr = document.createElement('tr');
-        tr.className = 'border-b text-xs';
+        tr.className = 'border-b text-xs hover:bg-slate-50 transition';
         tr.innerHTML = `
-            <td class="p-2 font-semibold text-slate-700">${b.name}</td>
-            <td class="p-1"><input type="number" id="rab-atk-${b.code}" value="${mData.atk || 0}" class="w-full border rounded p-1 text-xs text-right"></td>
-            <td class="p-1"><input type="number" id="rab-taktis-${b.code}" value="${mData.taktis || 0}" class="w-full border rounded p-1 text-xs text-right"></td>
-            <td class="p-1"><input type="number" id="rab-konsumsi-${b.code}" value="${mData.konsumsi || 0}" class="w-full border rounded p-1 text-xs text-right"></td>
-            <td class="p-1"><input type="number" id="rab-kebersihan-${b.code}" value="${mData.kebersihan || 0}" class="w-full border rounded p-1 text-xs text-right"></td>
+            <td class="p-2 font-bold text-slate-700">${b.name}</td>
+            <td class="p-1"><input type="text" inputmode="numeric" id="rab-atk-${b.code}" value="${formatNumberDot(mData.atk || 0)}" oninput="formatInputWithDots(this, updateRABModalLiveTotals)" class="w-full border rounded p-1.5 text-xs text-right font-mono focus:ring-1 focus:ring-emerald-500"></td>
+            <td class="p-1"><input type="text" inputmode="numeric" id="rab-taktis-${b.code}" value="${formatNumberDot(mData.taktis || 0)}" oninput="formatInputWithDots(this, updateRABModalLiveTotals)" class="w-full border rounded p-1.5 text-xs text-right font-mono focus:ring-1 focus:ring-emerald-500"></td>
+            <td class="p-1"><input type="text" inputmode="numeric" id="rab-konsumsi-${b.code}" value="${formatNumberDot(mData.konsumsi || 0)}" oninput="formatInputWithDots(this, updateRABModalLiveTotals)" class="w-full border rounded p-1.5 text-xs text-right font-mono focus:ring-1 focus:ring-emerald-500"></td>
+            <td class="p-1"><input type="text" inputmode="numeric" id="rab-kebersihan-${b.code}" value="${formatNumberDot(mData.kebersihan || 0)}" oninput="formatInputWithDots(this, updateRABModalLiveTotals)" class="w-full border rounded p-1.5 text-xs text-right font-mono focus:ring-1 focus:ring-emerald-500"></td>
         `;
         tbody.appendChild(tr);
     });
+
+    updateRABModalLiveTotals();
+}
+
+function updateRABModalLiveTotals() {
+    const listCodes = ['07', '08', '09', '10', '11', '12', '01', '02', '03', '04', '05', '06'];
+    let totATK = 0, totTaktis = 0, totKonsumsi = 0, totKebersihan = 0;
+    
+    listCodes.forEach(code => {
+        totATK += parseNumberDot(document.getElementById(`rab-atk-${code}`)?.value);
+        totTaktis += parseNumberDot(document.getElementById(`rab-taktis-${code}`)?.value);
+        totKonsumsi += parseNumberDot(document.getElementById(`rab-konsumsi-${code}`)?.value);
+        totKebersihan += parseNumberDot(document.getElementById(`rab-kebersihan-${code}`)?.value);
+    });
+    
+    const grandTotal = totATK + totTaktis + totKonsumsi + totKebersihan;
+    
+    const setTxt = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = formatRupiah(val);
+    };
+    
+    setTxt('modal-rab-total-atk', totATK);
+    setTxt('modal-rab-total-taktis', totTaktis);
+    setTxt('modal-rab-total-konsumsi', totKonsumsi);
+    setTxt('modal-rab-total-kebersihan', totKebersihan);
+    setTxt('modal-rab-grand-total', grandTotal);
 }
 
 function saveTargetRAB(e) {
     if (e) e.preventDefault();
     
+    const selJenjang = document.getElementById('modal-rab-select-jenjang');
+    const jenjang = selJenjang ? selJenjang.value : (window.currentJenjang || 'putra');
+    
     const selectYear = document.getElementById('modal-rab-select-year');
     const selectedYear = selectYear ? selectYear.value : currentRABYear;
     
-    const jenjang = window.currentJenjang || 'putra';
+    if (!window.appData[jenjang]) window.appData[jenjang] = {};
     if (!window.appData[jenjang].rabData) window.appData[jenjang].rabData = {};
     if (!window.appData[jenjang].rabData[selectedYear]) window.appData[jenjang].rabData[selectedYear] = {};
     
     const listCodes = ['07', '08', '09', '10', '11', '12', '01', '02', '03', '04', '05', '06'];
     listCodes.forEach(code => {
         window.appData[jenjang].rabData[selectedYear][code] = {
-            atk: parseFloat(document.getElementById(`rab-atk-${code}`)?.value) || 0,
-            taktis: parseFloat(document.getElementById(`rab-taktis-${code}`)?.value) || 0,
-            konsumsi: parseFloat(document.getElementById(`rab-konsumsi-${code}`)?.value) || 0,
-            kebersihan: parseFloat(document.getElementById(`rab-kebersihan-${code}`)?.value) || 0
+            atk: parseNumberDot(document.getElementById(`rab-atk-${code}`)?.value),
+            taktis: parseNumberDot(document.getElementById(`rab-taktis-${code}`)?.value),
+            konsumsi: parseNumberDot(document.getElementById(`rab-konsumsi-${code}`)?.value),
+            kebersihan: parseNumberDot(document.getElementById(`rab-kebersihan-${code}`)?.value)
         };
     });
     
+    db = window.appData;
+    window.db = window.appData;
     saveStorage();
     closeModalInputRAB();
-    renderRABTahunanTable(window.appData[jenjang]);
-    renderSyncedAnalysisTables();
-    alert(`Target Anggaran RAB ${selectedYear} berhasil disimpan!`);
+    
+    if (window.currentJenjang === jenjang) {
+        renderRABTahunanTable(window.appData[jenjang]);
+        renderAll();
+    } else {
+        renderSyncedAnalysisTables(window.appData[window.currentJenjang]);
+    }
+    
+    if (typeof logAudit === 'function') {
+        logAudit(`Memperbarui target RAB ${selectedYear} unit ${jenjang.toUpperCase()}`);
+    }
+    
+    showFloatingToast(`Target Anggaran RAB ${selectedYear} (${jenjang.toUpperCase()}) berhasil disimpan!`);
 }
 
-function editSingleMonthRAB(monthCode) {
+function editSingleMonthRAB(monthCode, monthName) {
     const jenjang = window.currentJenjang || 'putra';
-    const data = window.appData[jenjang] || {};
+    const data = (window.appData && window.appData[jenjang]) || db[jenjang] || {};
     if (!data.rabData) data.rabData = {};
     if (!data.rabData[currentRABYear]) data.rabData[currentRABYear] = {};
     
-    const currentM = data.rabData[currentRABYear][monthCode] || { atk: 1250000, taktis: 2000000, konsumsi: 2500000, kebersihan: 750000 };
+    const currentM = data.rabData[currentRABYear][monthCode] || { atk: 0, taktis: 0, konsumsi: 0, kebersihan: 0 };
     
-    const pATK = prompt(`Target ATK Bulan ${monthCode} (${currentRABYear}):`, currentM.atk);
+    const pATK = prompt(`Target ATK Bulan ${monthName || monthCode} (${currentRABYear}) - ${jenjang.toUpperCase()}:\nMasukkan nominal angka (contoh: 1.250.000):`, formatNumberDot(currentM.atk || 0));
     if (pATK === null) return;
-    const pTaktis = prompt(`Target Dana Taktis Bulan ${monthCode} (${currentRABYear}):`, currentM.taktis);
+    const pTaktis = prompt(`Target Dana Taktis Bulan ${monthName || monthCode} (${currentRABYear}) - ${jenjang.toUpperCase()}:\nMasukkan nominal angka (contoh: 2.000.000):`, formatNumberDot(currentM.taktis || 0));
     if (pTaktis === null) return;
-    const pKonsumsi = prompt(`Target Konsumsi Bulan ${monthCode} (${currentRABYear}):`, currentM.konsumsi);
+    const pKonsumsi = prompt(`Target Konsumsi Bulan ${monthName || monthCode} (${currentRABYear}) - ${jenjang.toUpperCase()}:\nMasukkan nominal angka (contoh: 2.500.000):`, formatNumberDot(currentM.konsumsi || 0));
     if (pKonsumsi === null) return;
-    const pKebersihan = prompt(`Target Kebersihan Bulan ${monthCode} (${currentRABYear}):`, currentM.kebersihan);
+    const pKebersihan = prompt(`Target Kebersihan Bulan ${monthName || monthCode} (${currentRABYear}) - ${jenjang.toUpperCase()}:\nMasukkan nominal angka (contoh: 750.000):`, formatNumberDot(currentM.kebersihan || 0));
     if (pKebersihan === null) return;
     
     data.rabData[currentRABYear][monthCode] = {
-        atk: parseFloat(pATK) || 0,
-        taktis: parseFloat(pTaktis) || 0,
-        konsumsi: parseFloat(pKonsumsi) || 0,
-        kebersihan: parseFloat(pKebersihan) || 0
+        atk: parseNumberDot(pATK),
+        taktis: parseNumberDot(pTaktis),
+        konsumsi: parseNumberDot(pKonsumsi),
+        kebersihan: parseNumberDot(pKebersihan)
     };
     
+    db = window.appData;
+    window.db = window.appData;
     saveStorage();
     renderRABTahunanTable(data);
-    renderSyncedAnalysisTables();
+    renderAll();
+    showFloatingToast(`Target RAB Bulan ${monthName || monthCode} (${jenjang.toUpperCase()}) berhasil disimpan!`);
 }
 
+window.updateRABModalLiveTotals = updateRABModalLiveTotals;
 // --- KWITANSI SHORTCUT HANDLER ---
 function buatKwitansiDariTransaksi(indexOrId) {
     const jenjang = window.currentJenjang || 'putra';
@@ -4597,16 +5054,19 @@ function renderTabungan() {
     const searchVal = (document.getElementById("filter-tabungan-search")?.value || "").toLowerCase();
     const kelasVal = document.getElementById("filter-tabungan-kelas")?.value || "all";
     
-    // Populate Kelas filter options dynamically if empty
+    // Populate Kelas filter options strictly from active jenjang santri
     const kFilter = document.getElementById("filter-tabungan-kelas");
-    if (kFilter && kFilter.options && kFilter.options.length <= 1) {
+    if (kFilter) {
+        const prevKelas = kFilter.value;
         const kSet = new Set(tabData.santri.map(s => s.kelas).filter(Boolean));
-        kSet.forEach(k => {
+        kFilter.innerHTML = '<option value="all">-- Semua Kelas --</option>';
+        Array.from(kSet).sort().forEach(k => {
             const opt = document.createElement("option");
             opt.value = k;
             opt.textContent = `Kelas ${k}`;
             kFilter.appendChild(opt);
         });
+        kFilter.value = kSet.has(prevKelas) ? prevKelas : 'all';
     }
     
     // Render Rekening Table
@@ -4730,7 +5190,7 @@ function saveSetoranTabungan(event) {
     
     const santriId = document.getElementById("tabungan-setor-santri")?.value;
     const tanggal = document.getElementById("tabungan-setor-tanggal")?.value;
-    const nominal = parseFloat(document.getElementById("tabungan-setor-nominal")?.value) || 0;
+    const nominal = parseNumberDot(document.getElementById("tabungan-setor-nominal")?.value);
     const penyetor = document.getElementById("tabungan-setor-penyetor")?.value || "";
     const ket = document.getElementById("tabungan-setor-ket")?.value || "";
     
@@ -4830,7 +5290,7 @@ function savePenarikanTabungan(event) {
     
     const santriId = document.getElementById("tabungan-tarik-santri")?.value;
     const tanggal = document.getElementById("tabungan-tarik-tanggal")?.value;
-    const nominal = parseFloat(document.getElementById("tabungan-tarik-nominal")?.value) || 0;
+    const nominal = parseNumberDot(document.getElementById("tabungan-tarik-nominal")?.value);
     const keperluan = document.getElementById("tabungan-tarik-keperluan")?.value || "";
     
     if (!santriId || !tanggal || nominal <= 0) {
@@ -5088,7 +5548,7 @@ function saveDonasiBaksos(event) {
     const metode = document.getElementById("baksos-donasi-metode")?.value || "Transfer";
     const namaDonatur = document.getElementById("baksos-donasi-nama")?.value || "Hamba Allah";
     const program = document.getElementById("baksos-donasi-prog")?.value || "Santunan Yatim & Dhuafa";
-    const nominal = parseFloat(document.getElementById("baksos-donasi-nominal")?.value) || 0;
+    const nominal = parseNumberDot(document.getElementById("baksos-donasi-nominal")?.value);
     const keterangan = document.getElementById("baksos-donasi-ket")?.value || "";
     
     if (!tanggal || nominal <= 0) {
@@ -5146,7 +5606,7 @@ function saveSalurBaksos(event) {
     const penerima = document.getElementById("baksos-salur-penerima")?.value || "";
     const program = document.getElementById("baksos-salur-prog")?.value || "Baksos Warga Sekitar";
     const lokasi = document.getElementById("baksos-salur-lokasi")?.value || "";
-    const biaya = parseFloat(document.getElementById("baksos-salur-biaya")?.value) || 0;
+    const biaya = parseNumberDot(document.getElementById("baksos-salur-biaya")?.value);
     const penanggungJawab = document.getElementById("baksos-salur-pj")?.value || "";
     
     if (!tanggal || !penerima || biaya <= 0) {
@@ -5193,13 +5653,15 @@ function deleteSalurBaksos(id) {
     renderBaksos();
 }
 
-// --- 3. DOKUMEN MOU & KERJASAMA MODULE ---
+// --- 3. DOKUMEN MOU & KERJASAMA MODULE (TERPISAH PER JENJANG) ---
 function renderMOU() {
-    if (!window.appData.mou || !Array.isArray(window.appData.mou)) {
-        window.appData.mou = [];
+    const jenjang = window.currentJenjang || "putra";
+    if (!window.appData[jenjang]) window.appData[jenjang] = {};
+    if (!Array.isArray(window.appData[jenjang].mou)) {
+        window.appData[jenjang].mou = [];
     }
     
-    const list = window.appData.mou;
+    const list = window.appData[jenjang].mou;
     const now = new Date();
     
     let totalAktif = 0;
@@ -5230,17 +5692,17 @@ function renderMOU() {
     const elWar = document.getElementById("mou-stat-warning");
     const elExp = document.getElementById("mou-stat-expired");
     
-    if (elTot) elTot.innerText = list.length;
-    if (elAkt) elAkt.innerText = totalAktif;
-    if (elWar) elWar.innerText = totalWarning;
-    if (elExp) elExp.innerText = totalExpired;
+    if (elTot) elTot.innerText = `${list.length} Dokumen`;
+    if (elAkt) elAkt.innerText = `${totalAktif} Aktif`;
+    if (elWar) elWar.innerText = `${totalWarning} Perjanjian`;
+    if (elExp) elExp.innerText = `${totalExpired} Dokumen`;
     
     // Render Table
     const tbody = document.getElementById("table-mou-body");
     if (tbody) {
         tbody.innerHTML = "";
         if (list.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400 italic">Belum ada dokumen MoU terdaftar</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400 italic">Belum ada dokumen MoU terdaftar untuk unit ${jenjang.toUpperCase()}</td></tr>`;
         } else {
             list.forEach((m, idx) => {
                 const tr = document.createElement("tr");
@@ -5250,8 +5712,8 @@ function renderMOU() {
                     <td class="p-2.5 font-mono font-semibold text-emerald-800 text-center">${m.nomor || '-'}</td>
                     <td class="p-2.5 font-bold text-slate-800">${m.mitra}</td>
                     <td class="p-2.5 text-slate-700">${m.perihal}</td>
-                    <td class="p-2.5 text-right font-bold text-emerald-700">${m.nilai ? formatRupiah(m.nilai) : '-'}</td>
                     <td class="p-2.5 text-center text-slate-600 font-mono">${m.tglMulai} s/d ${m.tglSelesai}</td>
+                    <td class="p-2.5 text-right font-bold text-emerald-700">${m.nilai ? formatRupiah(m.nilai) : '-'}</td>
                     <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold border ${m.statusClass}">${m.statusText}</span></td>
                     <td class="p-2.5 text-center no-print space-x-1">
                         <button onclick="openModalMOU(${idx})" class="px-2 py-0.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded text-[10px]">Edit</button>
@@ -5268,11 +5730,13 @@ function openModalMOU(editIdx = null) {
     const modal = document.getElementById("modal-mou");
     if (!modal) return;
     
+    const jenjang = window.currentJenjang || "putra";
+    const mouList = (window.appData[jenjang] && window.appData[jenjang].mou) || [];
     const title = document.getElementById("modal-mou-title");
     const idxInput = document.getElementById("mou-edit-index");
     
-    if (editIdx !== null && window.appData.mou && window.appData.mou[editIdx]) {
-        const m = window.appData.mou[editIdx];
+    if (editIdx !== null && mouList[editIdx]) {
+        const m = mouList[editIdx];
         if (title) title.innerText = "Edit Dokumen MOU / Kerjasama";
         if (idxInput) idxInput.value = editIdx;
         
@@ -5313,7 +5777,7 @@ function saveDokumenMOU(event) {
     const nomor = document.getElementById("mou-nomor")?.value || "";
     const mitra = document.getElementById("mou-mitra")?.value || "";
     const perihal = document.getElementById("mou-perihal")?.value || "";
-    const nilai = parseFloat(document.getElementById("mou-nilai")?.value) || 0;
+    const nilai = parseNumberDot(document.getElementById("mou-nilai")?.value);
     const tglMulai = document.getElementById("mou-tgl-mulai")?.value || "";
     const tglSelesai = document.getElementById("mou-tgl-selesai")?.value || "";
     
@@ -5322,7 +5786,9 @@ function saveDokumenMOU(event) {
         return;
     }
     
-    if (!window.appData.mou) window.appData.mou = [];
+    const jenjang = window.currentJenjang || "putra";
+    if (!window.appData[jenjang]) window.appData[jenjang] = {};
+    if (!Array.isArray(window.appData[jenjang].mou)) window.appData[jenjang].mou = [];
     
     const mouObj = {
         nomor,
@@ -5335,22 +5801,23 @@ function saveDokumenMOU(event) {
     };
     
     const editIdx = idxInput?.value;
-    if (editIdx !== "" && editIdx !== null && !isNaN(parseInt(editIdx))) {
-        window.appData.mou[parseInt(editIdx)] = mouObj;
+    if (editIdx !== "" && editIdx !== null && parseInt(editIdx) >= 0 && !isNaN(parseInt(editIdx))) {
+        window.appData[jenjang].mou[parseInt(editIdx)] = mouObj;
     } else {
-        window.appData.mou.push(mouObj);
+        window.appData[jenjang].mou.push(mouObj);
     }
     
     saveStorage();
     closeModalMOU();
     renderMOU();
-    alert("Dokumen MOU / Kerjasama berhasil disimpan.");
+    alert(`Dokumen MOU / Kerjasama unit ${jenjang.toUpperCase()} berhasil disimpan.`);
 }
 
 function deleteDokumenMOU(idx) {
     if (!confirm("Hapus dokumen MOU ini dari sistem?")) return;
-    if (window.appData.mou) {
-        window.appData.mou.splice(idx, 1);
+    const jenjang = window.currentJenjang || "putra";
+    if (window.appData[jenjang] && Array.isArray(window.appData[jenjang].mou)) {
+        window.appData[jenjang].mou.splice(idx, 1);
         saveStorage();
         renderMOU();
     }
@@ -5412,7 +5879,7 @@ function renderMBG() {
     });
     
     // Total porsi based on active santri count * 3 meals * 30 days
-    const santriCount = window.appData[jenjang].jumlahSantri || 150;
+    const santriCount = getSantriCount(window.appData[jenjang], jenjang);
     const estimasiPorsiBulan = santriCount * 3 * 30;
     const costPerPorsi = estimasiPorsiBulan > 0 ? Math.round(totalBelanja / estimasiPorsiBulan) : 0;
     
@@ -5518,7 +5985,7 @@ function saveBelanjaMBG(event) {
     const kategori = document.getElementById("mbg-belanja-kat")?.value || "Beras & Pokok";
     const rincian = document.getElementById("mbg-belanja-rincian")?.value || "";
     const volume = document.getElementById("mbg-belanja-vol")?.value || "";
-    const biaya = parseFloat(document.getElementById("mbg-belanja-biaya")?.value) || 0;
+    const biaya = parseNumberDot(document.getElementById("mbg-belanja-biaya")?.value);
     const petugas = document.getElementById("mbg-belanja-petugas")?.value || "";
     
     if (!tanggal || !rincian || biaya <= 0) {
@@ -5701,7 +6168,7 @@ function renderSPP() {
         const matchSearch = (s.nama || "").toLowerCase().includes(searchVal) || (s.nis || "").toLowerCase().includes(searchVal);
         let matchStatus = true;
         if (statusVal === "lunas") matchStatus = s.isLunas;
-        else if (statusVal === "belum") matchStatus = !s.isLunas;
+        else if (statusVal === "belum" || statusVal === "tunggakan") matchStatus = !s.isLunas;
         return matchSearch && matchStatus;
     });
     
@@ -5790,7 +6257,7 @@ function saveBayarSPP(event) {
     const santriId = document.getElementById("spp-bayar-santri")?.value;
     const bulan = document.getElementById("spp-bayar-bulan")?.value || "07";
     const tanggal = document.getElementById("spp-bayar-tgl")?.value || new Date().toISOString().split("T")[0];
-    const nominal = parseFloat(document.getElementById("spp-bayar-nominal")?.value) || 0;
+    const nominal = parseNumberDot(document.getElementById("spp-bayar-nominal")?.value);
     const metode = document.getElementById("spp-bayar-metode")?.value || "Transfer Bank Syariah";
     const keterangan = document.getElementById("spp-bayar-ket")?.value || "";
     
@@ -5835,9 +6302,13 @@ function saveBayarSPP(event) {
         tipe: "BKM",
         buku: "bendahara",
         kode: bkmKode,
-        kategori: "101", // SPP
-        uraian: `Pembayaran SPP Bulan ${bulan}/${currY} a.n ${santriNama}`,
+        kategori: "Sumbangan Pembinaan Pendidikan (SPP)",
+        komponen: "Sumbangan Pembinaan Pendidikan (SPP)",
+        uraian: "Sumbangan Pembinaan Pendidikan (SPP)",
+        rincian: `Pembayaran SPP Bulan ${bulan}/${currY} a.n ${santriNama}`,
         nominal,
+        masuk: nominal,
+        keluar: 0,
         keterangan: `Metode: ${metode} [Ref SPP: ${paymentId}]`,
         createdAt: new Date().toISOString()
     };
@@ -6005,7 +6476,7 @@ function cetakKwitansiDoc() {
     const nomor = document.getElementById("kwt-nomor")?.value || "-";
     const tanggal = document.getElementById("kwt-tanggal")?.value || "-";
     const pemberi = document.getElementById("kwt-pemberi")?.value || "-";
-    const nominal = parseFloat(document.getElementById("kwt-nominal")?.value) || 0;
+    const nominal = parseNumberDot(document.getElementById("kwt-nominal")?.value);
     const peruntukan = document.getElementById("kwt-peruntukan")?.value || "-";
     const terbilangStr = angkaTerbilang(nominal);
     const jenjang = (window.currentJenjang || "putra").toUpperCase();
@@ -6115,12 +6586,12 @@ function handleDynamicExcelExport() {
         [`Unit: ${jUpper}`, `Diekspor: ${new Date().toLocaleDateString('id-ID')}`, "", "", "", ""],
         ["No", "Tanggal", "Kode Bukti", "Kategori", "Uraian Transaksi", "Penerimaan (BKM)", "Pengeluaran (OPB)", "Saldo Berjalan"]
     ];
-    let bSaldo = currentData.saldoAwalBendahara || 0;
+    let bSaldo = getSaldoAwalBendahara(currentData);
     trxList.filter(t => t.buku === "bendahara" || t.tipe === "BKM" || t.tipe === "OPB").forEach((t, i) => {
-        const masuk = t.tipe === "BKM" ? t.nominal : 0;
-        const keluar = t.tipe === "OPB" ? t.nominal : 0;
+        const masuk = getTxMasuk(t);
+        const keluar = getTxKeluar(t);
         bSaldo += (masuk - keluar);
-        rowsBendahara.push([i + 1, t.tanggal, t.kode, t.kategori, t.uraian, masuk, keluar, bSaldo]);
+        rowsBendahara.push([i + 1, t.tanggal, t.kode, getTxKomponen(t), getTxRincian(t), masuk, keluar, bSaldo]);
     });
     const wsBendahara = XLSX.utils.aoa_to_sheet(rowsBendahara);
     XLSX.utils.book_append_sheet(wb, wsBendahara, "Kas_Bendahara");
@@ -6131,12 +6602,12 @@ function handleDynamicExcelExport() {
         [`Unit: ${jUpper}`, "", "", "", "", ""],
         ["No", "Tanggal", "Kode Bukti", "Kategori", "Uraian Transaksi", "Penerimaan (BKT)", "Pengeluaran (OPT)", "Saldo Berjalan"]
     ];
-    let tSaldo = currentData.saldoAwalTaktis || 0;
+    let tSaldo = getSaldoAwalTaktis(currentData);
     trxList.filter(t => t.buku === "taktis" || t.tipe === "BKT" || t.tipe === "OPT").forEach((t, i) => {
-        const masuk = t.tipe === "BKT" ? t.nominal : 0;
-        const keluar = t.tipe === "OPT" ? t.nominal : 0;
+        const masuk = getTxMasuk(t);
+        const keluar = getTxKeluar(t);
         tSaldo += (masuk - keluar);
-        rowsTaktis.push([i + 1, t.tanggal, t.kode, t.kategori, t.uraian, masuk, keluar, tSaldo]);
+        rowsTaktis.push([i + 1, t.tanggal, t.kode, getTxKomponen(t), getTxRincian(t), masuk, keluar, tSaldo]);
     });
     const wsTaktis = XLSX.utils.aoa_to_sheet(rowsTaktis);
     XLSX.utils.book_append_sheet(wb, wsTaktis, "Kas_Taktis");
@@ -6148,16 +6619,16 @@ function handleDynamicExcelExport() {
     ];
     const months = ["07", "08", "09", "10", "11", "12", "01", "02", "03", "04", "05", "06"];
     const monthNames = ["Juli", "Agustus", "September", "Oktober", "November", "Desember", "Januari", "Februari", "Maret", "April", "Mei", "Juni"];
-    let runTotal = (currentData.saldoAwalBendahara || 0) + (currentData.saldoAwalTaktis || 0);
+    let runTotal = getSaldoAwalBendahara(currentData) + getSaldoAwalTaktis(currentData);
     months.forEach((m, idx) => {
         let bkm = 0, opb = 0, bkt = 0, opt = 0;
         trxList.forEach(t => {
             const tM = t.tanggal ? t.tanggal.split("-")[1] : "";
             if (tM === m) {
-                if (t.tipe === "BKM") bkm += t.nominal;
-                else if (t.tipe === "OPB") opb += t.nominal;
-                else if (t.tipe === "BKT") bkt += t.nominal;
-                else if (t.tipe === "OPT") opt += t.nominal;
+                if (t.tipe === "BKM") bkm += getTxMasuk(t);
+                else if (t.tipe === "OPB") opb += getTxKeluar(t);
+                else if (t.tipe === "BKT") bkt += getTxMasuk(t);
+                else if (t.tipe === "OPT") opt += getTxKeluar(t);
             }
         });
         const netto = (bkm + bkt) - (opb + opt);
@@ -6248,13 +6719,15 @@ function handleDynamicPPTExport() {
     slide2.addText(`RINGKASAN SALDO KAS & LIKUIDITAS (${jenjang})`, { x: 0.8, y: 0.5, fontSize: 20, bold: true, color: "065f46" });
     
     const currentData = window.appData[window.currentJenjang || "putra"] || {};
-    let bSaldo = currentData.saldoAwalBendahara || 0;
-    let tSaldo = currentData.saldoAwalTaktis || 0;
+    const awalB = getSaldoAwalBendahara(currentData);
+    const awalT = getSaldoAwalTaktis(currentData);
+    let bSaldo = awalB;
+    let tSaldo = awalT;
     (currentData.transaksi || []).forEach(t => {
-        if (t.tipe === "BKM") bSaldo += t.nominal;
-        else if (t.tipe === "OPB") bSaldo -= t.nominal;
-        else if (t.tipe === "BKT") tSaldo += t.nominal;
-        else if (t.tipe === "OPT") tSaldo -= t.nominal;
+        if (t.tipe === "BKM") bSaldo += getTxMasuk(t);
+        else if (t.tipe === "OPB") bSaldo -= getTxKeluar(t);
+        else if (t.tipe === "BKT") tSaldo += getTxMasuk(t);
+        else if (t.tipe === "OPT") tSaldo -= getTxKeluar(t);
     });
     
     slide2.addTable([
@@ -6264,11 +6737,11 @@ function handleDynamicPPTExport() {
             { text: "Posisi Saldo Aktif", options: { bold: true, fill: "065f46", color: "ffffff" } },
             { text: "Status Likuiditas", options: { bold: true, fill: "065f46", color: "ffffff" } }
         ],
-        ["Buku Kas Operasional Bendahara", formatRupiah(currentData.saldoAwalBendahara || 0), formatRupiah(bSaldo), "Aman & Likuid"],
-        ["Buku Kas Taktis Kepala Sekolah", formatRupiah(currentData.saldoAwalTaktis || 0), formatRupiah(tSaldo), "Siap Pakai"],
+        ["Buku Kas Operasional Bendahara", formatRupiah(awalB), formatRupiah(bSaldo), "Aman & Likuid"],
+        ["Buku Kas Taktis Kepala Sekolah", formatRupiah(awalT), formatRupiah(tSaldo), "Siap Pakai"],
         [
             { text: "TOTAL SALDO GABUNGAN", options: { bold: true } },
-            { text: formatRupiah((currentData.saldoAwalBendahara || 0) + (currentData.saldoAwalTaktis || 0)), options: { bold: true } },
+            { text: formatRupiah(awalB + awalT), options: { bold: true } },
             { text: formatRupiah(bSaldo + tSaldo), options: { bold: true, color: "065f46" } },
             { text: "SOLVEN", options: { bold: true, color: "059669" } }
         ]
@@ -6315,9 +6788,9 @@ function restoreDatabase(event) {
 }
 
 // --- 5. REALISTIC INITIAL DATA SEEDER ---
-function seedRealisticInitialData() {
+function seedRealisticInitialData(force = false) {
     // Check if data already exists in appData
-    if (window.appData && window.appData.putra && window.appData.putra.transaksi && window.appData.putra.transaksi.length > 5) {
+    if (!force && window.appData && window.appData.putra && window.appData.putra.transaksi && window.appData.putra.transaksi.length > 5) {
         return; // Already populated
     }
     
@@ -6416,10 +6889,26 @@ function seedRealisticInitialData() {
             bendaharaLembaga: "Ustadz Salman Al-Farisi, S.E."
         },
         putra: {
+            santri: 65,
+            jumlahSantri: 65,
             saldoAwalBendahara: 35000000,
+            saldoLaluBendahara: 35000000,
             saldoAwalTaktis: 3000000,
+            saldoLaluTaktis: 3000000,
             tanggalSaldoAwal: "2026-07-01",
-            jumlahSantri: 165,
+            rabData: {
+                '2026/2027': {
+                    '07': { atk: 1500000, taktis: 2500000, konsumsi: 3500000, kebersihan: 1000000 },
+                    '08': { atk: 1500000, taktis: 2500000, konsumsi: 3500000, kebersihan: 1000000 }
+                },
+                '2027/2028': {}, '2025/2026': {}, '2028/2029': {}
+            },
+            bulanLalu: { 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            tahunLalu: { 'Pemasukan Yayasan': 0, 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            mou: [
+                { nomor: "MOU-PA-2026-001", mitra: "Bank Syariah Indonesia (BSI) KCP Serang", perihal: "Layanan Virtual Account Pembayaran SPP Putra", nilai: 0, tglMulai: "2026-01-01", tglSelesai: "2027-12-31" },
+                { nomor: "MOU-PA-2026-002", mitra: "Klinik Pratama Rawat Inap As-Syifa Baros", perihal: "Layanan Medis Santri Putra", nilai: 12000000, tglMulai: "2026-06-01", tglSelesai: "2027-05-31" }
+            ],
             transaksi: trxPutra,
             tabungan: {
                 santri: santriPutra,
@@ -6467,21 +6956,31 @@ function seedRealisticInitialData() {
             }
         },
         putri: {
+            santri: 20,
+            jumlahSantri: 20,
             saldoAwalBendahara: 28000000,
+            saldoLaluBendahara: 28000000,
             saldoAwalTaktis: 2500000,
+            saldoLaluTaktis: 2500000,
             tanggalSaldoAwal: "2026-07-01",
-            jumlahSantri: 135,
+            rabData: {
+                '2026/2027': {
+                    '07': { atk: 800000, taktis: 1200000, konsumsi: 1800000, kebersihan: 600000 },
+                    '08': { atk: 800000, taktis: 1200000, konsumsi: 1800000, kebersihan: 600000 }
+                },
+                '2027/2028': {}, '2025/2026': {}, '2028/2029': {}
+            },
+            bulanLalu: { 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            tahunLalu: { 'Pemasukan Yayasan': 0, 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
+            mou: [
+                { nomor: "MOU-PI-2026-001", mitra: "Klinik Bidan & Kesehatan Putri Baros", perihal: "Kerjasama Pemeriksaan Kesehatan Santri Putri", nilai: 6000000, tglMulai: "2026-06-01", tglSelesai: "2027-05-31" }
+            ],
             transaksi: trxPutri,
             tabungan: { santri: santriPutri, mutasi: [] },
             spp: { santri: santriPutri, pembayaran: [] },
             mbg: { belanja: [], menu: {} },
             baksos: { donasi: [], penyaluran: [] }
         },
-        mou: [
-            { nomor: "MOU-MIAS-2026-001", mitra: "Bank Syariah Indonesia (BSI) KCP Serang", perihal: "Layanan Virtual Account Pembayaran SPP & Payroll", nilai: 0, tglMulai: "2026-01-01", tglSelesai: "2027-12-31" },
-            { nomor: "MOU-MIAS-2026-002", mitra: "Klinik Pratama Rawat Inap As-Syifa Baros", perihal: "Kerjasama Layanan Medis Darurat & Pemeriksaan Santri", nilai: 18000000, tglMulai: "2026-06-01", tglSelesai: "2027-05-31" },
-            { nomor: "MOU-MIAS-2026-003", mitra: "PT Telkom Indonesia Tbk", perihal: "Penyediaan Bandwidth Internet Dedicated Pesantren", nilai: 24000000, tglMulai: "2026-01-01", tglSelesai: "2026-12-31" }
-        ],
         rab: {
             "2026": {
                 putra: {
@@ -6498,6 +6997,8 @@ function seedRealisticInitialData() {
         }
     };
     
+    db = window.appData;
+    window.db = window.appData;
     saveStorage();
 }
 
@@ -6534,8 +7035,9 @@ window.restoreDatabase = restoreDatabase;
 document.addEventListener("DOMContentLoaded", function() {
     loadStorage();
     checkAuthStatus();
-    renderLogoDisplay();
-    syncFiltersUI();
+    renderLogoDisplay(localStorage.getItem('cfg_logo_lembaga') || '');
+    syncFiltersUI('', '', 'all', 'all');
+    loadJenjangSettingsUI(currentJenjang);
     if (typeof renderAuditLog === 'function') renderAuditLog();
     renderAll();
 });
@@ -6659,8 +7161,8 @@ function initCleanAppData() {
             bendaharaLembaga: "Ustadz Salman Al-Farisi, S.E."
         },
         putra: {
-            santri: 0,
-            jumlahSantri: 0,
+            santri: 65,
+            jumlahSantri: 65,
             saldoLaluBendahara: 0,
             saldoLaluTaktis: 0,
             saldoAwalBendahara: 0,
@@ -6672,12 +7174,15 @@ function initCleanAppData() {
             tahunLalu: { 'Pemasukan Yayasan': 0, 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
             tabungan: { santri: [], mutasi: [] },
             spp: { santri: [], pembayaran: [] },
-            mbg: { belanja: [], menu: defaultMenu },
-            baksos: { donasi: [], penyaluran: [] }
+            mbg: { belanja: [], menu: JSON.parse(JSON.stringify(defaultMenu)) },
+            baksos: { donasi: [], penyaluran: [] },
+            mou: [],
+            identitas: {},
+            pengesahan: {}
         },
         putri: {
-            santri: 0,
-            jumlahSantri: 0,
+            santri: 20,
+            jumlahSantri: 20,
             saldoLaluBendahara: 0,
             saldoLaluTaktis: 0,
             saldoAwalBendahara: 0,
@@ -6689,10 +7194,12 @@ function initCleanAppData() {
             tahunLalu: { 'Pemasukan Yayasan': 0, 'ATK': 0, 'Dana Taktis': 0, 'Konsumsi & Snack': 0, 'Kebersihan': 0 },
             tabungan: { santri: [], mutasi: [] },
             spp: { santri: [], pembayaran: [] },
-            mbg: { belanja: [], menu: defaultMenu },
-            baksos: { donasi: [], penyaluran: [] }
+            mbg: { belanja: [], menu: JSON.parse(JSON.stringify(defaultMenu)) },
+            baksos: { donasi: [], penyaluran: [] },
+            mou: [],
+            identitas: {},
+            pengesahan: {}
         },
-        mou: [],
         rab: {
             "2026": {
                 putra: { "101": {}, "201": {} },
@@ -6730,7 +7237,9 @@ function resetDataKeAwalBersih() {
         if (window.appData[j]) {
             window.appData[j].transaksi = [];
             window.appData[j].saldoAwalBendahara = 0;
+            window.appData[j].saldoLaluBendahara = 0;
             window.appData[j].saldoAwalTaktis = 0;
+            window.appData[j].saldoLaluTaktis = 0;
             if (window.appData[j].tabungan) window.appData[j].tabungan.mutasi = [];
             if (window.appData[j].spp) window.appData[j].spp.pembayaran = [];
             if (window.appData[j].mbg) window.appData[j].mbg.belanja = [];
@@ -6752,11 +7261,11 @@ function resetDataKeAwalBersih() {
 }
 
 function muatDataSimulasiDemo() {
-    if (!confirm("Muat dataset simulasi / demo lengkap untuk uji coba sistem? Transaksi contoh akan dimasukkan ke dalam unit Putra & Putri.")) {
+    if (!confirm("Muat dataset simulasi / demo lengkap untuk uji coba sistem? Transaksi contoh akan dimasukkan ke dalam unit Putra & Putri secara terpisah.")) {
         return;
     }
 
-    seedRealisticInitialData();
+    seedRealisticInitialData(true);
     window.appData.isFresh = false;
     logAudit("Memuat dataset simulasi / contoh untuk demonstrasi fitur sistem");
     saveStorage();
@@ -6819,20 +7328,20 @@ function openModalTutupBuku() {
     let totalMasuk = 0;
     let totalKeluar = 0;
     trxThisMonth.forEach(t => {
-        if (t.tipe === "BKM" || t.tipe === "BKT") totalMasuk += t.nominal;
-        else if (t.tipe === "OPB" || t.tipe === "OPT") totalKeluar += t.nominal;
+        if (t.tipe === "BKM" || t.tipe === "BKT") totalMasuk += getTxMasuk(t);
+        else if (t.tipe === "OPB" || t.tipe === "OPT") totalKeluar += getTxKeluar(t);
     });
 
     const netto = totalMasuk - totalKeluar;
     
-    // Calculate running cash position
-    let bSaldo = currentData.saldoAwalBendahara || 0;
-    let tSaldo = currentData.saldoAwalTaktis || 0;
+    // Calculate running cash position strictly for active jenjang
+    let bSaldo = getSaldoAwalBendahara(currentData);
+    let tSaldo = getSaldoAwalTaktis(currentData);
     (currentData.transaksi || []).forEach(t => {
-        if (t.tipe === "BKM") bSaldo += t.nominal;
-        else if (t.tipe === "OPB") bSaldo -= t.nominal;
-        else if (t.tipe === "BKT") tSaldo += t.nominal;
-        else if (t.tipe === "OPT") tSaldo -= t.nominal;
+        if (t.tipe === "BKM") bSaldo += getTxMasuk(t);
+        else if (t.tipe === "OPB") bSaldo -= getTxKeluar(t);
+        else if (t.tipe === "BKT") tSaldo += getTxMasuk(t);
+        else if (t.tipe === "OPT") tSaldo -= getTxKeluar(t);
     });
 
     if (document.getElementById("tb-val-masuk")) document.getElementById("tb-val-masuk").innerText = formatRupiah(totalMasuk);
@@ -6928,15 +7437,15 @@ function cetakBeritaAcaraKas() {
     (currentData.transaksi || []).forEach(t => {
         const m = t.tanggal ? t.tanggal.split("-")[1] : "";
         if (m === currM) {
-            if (t.tipe === "BKM") bkm += t.nominal;
-            else if (t.tipe === "OPB") opb += t.nominal;
-            else if (t.tipe === "BKT") bkt += t.nominal;
-            else if (t.tipe === "OPT") opt += t.nominal;
+            if (t.tipe === "BKM") bkm += getTxMasuk(t);
+            else if (t.tipe === "OPB") opb += getTxKeluar(t);
+            else if (t.tipe === "BKT") bkt += getTxMasuk(t);
+            else if (t.tipe === "OPT") opt += getTxKeluar(t);
         }
     });
 
-    const saldoAwalBulanB = currentData.saldoAwalBendahara || 0;
-    const saldoAwalBulanT = currentData.saldoAwalTaktis || 0;
+    const saldoAwalBulanB = getSaldoAwalBendahara(currentData);
+    const saldoAwalBulanT = getSaldoAwalTaktis(currentData);
     const saldoAkhirB = saldoAwalBulanB + bkm - opb;
     const saldoAkhirT = saldoAwalBulanT + bkt - opt;
     const totalLikuiditas = saldoAkhirB + saldoAkhirT;
@@ -7062,13 +7571,13 @@ function openModalRolloverTA() {
 
     document.getElementById("ro-ta-aktif").innerText = `TA ${activeTA}`;
 
-    let bSaldo = currentData.saldoAwalBendahara || 0;
-    let tSaldo = currentData.saldoAwalTaktis || 0;
+    let bSaldo = getSaldoAwalBendahara(currentData);
+    let tSaldo = getSaldoAwalTaktis(currentData);
     (currentData.transaksi || []).forEach(t => {
-        if (t.tipe === "BKM") bSaldo += t.nominal;
-        else if (t.tipe === "OPB") bSaldo -= t.nominal;
-        else if (t.tipe === "BKT") tSaldo += t.nominal;
-        else if (t.tipe === "OPT") tSaldo -= t.nominal;
+        if (t.tipe === "BKM") bSaldo += getTxMasuk(t);
+        else if (t.tipe === "OPB") bSaldo -= getTxKeluar(t);
+        else if (t.tipe === "BKT") tSaldo += getTxMasuk(t);
+        else if (t.tipe === "OPT") tSaldo -= getTxKeluar(t);
     });
 
     document.getElementById("ro-saldo-bendahara").innerText = formatRupiah(bSaldo);
@@ -7100,55 +7609,59 @@ function eksekusiRolloverTA(e) {
         return;
     }
 
-    if (!confirm(`KONFIRMASI TRANSISI TAHUN AJARAN BARU:\n\nAnda akan beralih ke ${targetTA}.\n• Saldo akhir akan digulirkan menjadi Saldo Awal per 1 Juli di TA baru.\n• Kenaikan kelas santri akan diproses secara massal.\n\nLanjutkan?`)) {
+    if (!confirm(`KONFIRMASI TRANSISI TAHUN AJARAN BARU:\n\nAnda akan beralih ke ${targetTA}.\n• Saldo akhir masing-masing unit (PUTRA & PUTRI secara terpisah) akan digulirkan menjadi Saldo Awal per 1 Juli di TA baru.\n• Kenaikan kelas santri akan diproses per jenjang.\n\nLanjutkan?`)) {
         return;
     }
 
-    const jenjang = window.currentJenjang || "putra";
-    const currentData = window.appData[jenjang];
-
-    // Calculate closing balance
-    let bSaldo = currentData.saldoAwalBendahara || 0;
-    let tSaldo = currentData.saldoAwalTaktis || 0;
-    (currentData.transaksi || []).forEach(t => {
-        if (t.tipe === "BKM") bSaldo += t.nominal;
-        else if (t.tipe === "OPB") bSaldo -= t.nominal;
-        else if (t.tipe === "BKT") tSaldo += t.nominal;
-        else if (t.tipe === "OPT") tSaldo -= t.nominal;
-    });
-
-    // Save history archive
+    const prevTA = window.appData.activeTA || "2026/2027";
     if (!window.appData.taArchive) window.appData.taArchive = {};
-    window.appData.taArchive[window.appData.activeTA || "2026/2027"] = {
-        archivedAt: new Date().toISOString(),
-        saldoAkhirBendahara: bSaldo,
-        saldoAkhirTaktis: tSaldo,
-        transaksiCount: (currentData.transaksi || []).length
-    };
+    if (!window.appData.taArchive[prevTA]) window.appData.taArchive[prevTA] = {};
+
+    const newYearStart = targetTA.split("/")[0];
+    const summaryLogs = [];
+
+    // Compute and rollover each jenjang completely independently
+    ['putra', 'putri'].forEach(j => {
+        const unitData = window.appData[j];
+        if (!unitData) return;
+
+        let jBSaldo = getSaldoAwalBendahara(unitData);
+        let jTSaldo = getSaldoAwalTaktis(unitData);
+        (unitData.transaksi || []).forEach(t => {
+            if (t.tipe === "BKM") jBSaldo += getTxMasuk(t);
+            else if (t.tipe === "OPB") jBSaldo -= getTxKeluar(t);
+            else if (t.tipe === "BKT") jTSaldo += getTxMasuk(t);
+            else if (t.tipe === "OPT") jTSaldo -= getTxKeluar(t);
+        });
+
+        window.appData.taArchive[prevTA][j] = {
+            archivedAt: new Date().toISOString(),
+            saldoAkhirBendahara: jBSaldo,
+            saldoAkhirTaktis: jTSaldo,
+            transaksiCount: (unitData.transaksi || []).length
+        };
+
+        if (optRolloverSaldo) {
+            unitData.saldoAwalBendahara = jBSaldo;
+            unitData.saldoLaluBendahara = jBSaldo;
+            unitData.saldoAwalTaktis = jTSaldo;
+            unitData.saldoLaluTaktis = jTSaldo;
+            unitData.tanggalSaldoAwal = `${newYearStart}-07-01`;
+        }
+
+        if (optNaikKelas) {
+            eksekusiNaikKelasMassal(true, j);
+        }
+
+        summaryLogs.push(`${j.toUpperCase()} (Bend: ${formatRupiah(jBSaldo)}, Taktis: ${formatRupiah(jTSaldo)})`);
+    });
 
     // Update active TA
     window.appData.activeTA = targetTA;
-    const newYearStart = targetTA.split("/")[0];
     window.appData.selectedYear = newYearStart;
     window.appData.selectedMonth = "07";
 
-    // Rollover balances to new starting balance
-    if (optRolloverSaldo) {
-        ['putra', 'putri'].forEach(j => {
-            if (window.appData[j]) {
-                window.appData[j].saldoAwalBendahara = bSaldo;
-                window.appData[j].saldoAwalTaktis = tSaldo;
-                window.appData[j].tanggalSaldoAwal = `${newYearStart}-07-01`;
-            }
-        });
-    }
-
-    // Process grade promotion if enabled
-    if (optNaikKelas) {
-        eksekusiNaikKelasMassal(true);
-    }
-
-    logAudit(`Transisi Tahun Ajaran Baru ke ${targetTA} (Rollover Saldo Kas Bendahara: ${formatRupiah(bSaldo)}, Taktis: ${formatRupiah(tSaldo)})`);
+    logAudit(`Transisi Tahun Ajaran Baru ke ${targetTA} - Rollover Terpisah: ${summaryLogs.join(' | ')}`);
     saveStorage();
     closeModalRolloverTA();
     renderAll();
@@ -7182,7 +7695,7 @@ function openModalSantri(isEdit = false, santriId = null) {
             nisEl.value = s.nis || "";
             kelasEl.value = s.kelas || "";
             namaEl.value = s.nama || "";
-            sppEl.value = s.nominalSPP || 1500000;
+            sppEl.value = formatNumberDot(s.nominalSPP || 1500000);
             waliEl.value = s.wali || "";
             kontakEl.value = s.kontak || "";
         }
@@ -7192,7 +7705,7 @@ function openModalSantri(isEdit = false, santriId = null) {
         nisEl.value = "";
         kelasEl.value = "";
         namaEl.value = "";
-        sppEl.value = "1500000";
+        sppEl.value = "1.500.000";
         waliEl.value = "";
         kontakEl.value = "";
     }
@@ -7216,7 +7729,7 @@ function saveSantriBaru(e) {
     const nis = document.getElementById("santri-input-nis").value.trim();
     const kelas = document.getElementById("santri-input-kelas").value.trim();
     const nama = document.getElementById("santri-input-nama").value.trim();
-    const nominalSPP = parseFloat(document.getElementById("santri-input-spp").value) || 1500000;
+    const nominalSPP = parseNumberDot(document.getElementById("santri-input-spp").value) || 1500000;
     const wali = document.getElementById("santri-input-wali").value.trim();
     const kontak = document.getElementById("santri-input-kontak").value.trim();
 
@@ -7253,7 +7766,6 @@ function saveSantriBaru(e) {
     } else {
         sppList.push(santriObj);
         tabList.push(santriObj);
-        window.appData[jenjang].jumlahSantri = sppList.length;
         logAudit(`Mendaftarkan santri baru [${nis}] ${nama} (${kelas}) unit ${jenjang.toUpperCase()}`);
     }
 
@@ -7278,7 +7790,6 @@ function deleteSantri(santriId) {
     if (window.appData[jenjang].tabungan && window.appData[jenjang].tabungan.santri) {
         window.appData[jenjang].tabungan.santri = window.appData[jenjang].tabungan.santri.filter(s => s.id !== santriId);
     }
-    window.appData[jenjang].jumlahSantri = window.appData[jenjang].spp.santri.length;
 
     logAudit(`Menghapus data santri [${santri.nis}] ${santri.nama}`);
     saveStorage();
@@ -7302,8 +7813,8 @@ function closeModalNaikKelas() {
     }
 }
 
-function eksekusiNaikKelasMassal(silent = false) {
-    const jenjang = window.currentJenjang || "putra";
+function eksekusiNaikKelasMassal(silent = false, targetJenjang = null) {
+    const jenjang = targetJenjang || window.currentJenjang || "putra";
     const sppList = (window.appData[jenjang] && window.appData[jenjang].spp && window.appData[jenjang].spp.santri) || [];
     const tabList = (window.appData[jenjang] && window.appData[jenjang].tabungan && window.appData[jenjang].tabungan.santri) || [];
 
